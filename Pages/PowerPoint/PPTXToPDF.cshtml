@@ -1,0 +1,130 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.PowerPoint.PPTXToPDF
+
+@using Syncfusion.EJ2
+@{ var Title = "Essential Presentation (Presentation) : PPTXToPDF : Syncfusion"; }
+
+@section ActionDescription{
+    This sample demonstrates how to convert a PowerPoint presentation to PDF.
+}
+
+@section Description{    
+    <b>Features:</b>
+    <br />
+    <br />
+    <ul>
+		<li>Convert all slide elements like text, shape, SmartArt diagram, table, etc., along with its formatting.</li>
+        <li>Convert with handouts option.</li>
+        <li>Convert the notes pages to PDF.</li>
+		<li>Charts in a slide can be converted to PDF.</li>
+        <li>Converted PDF document size can be optimized.</li>
+    </ul>
+    <br />
+}
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("pptxtopdf", "powerpoint", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div class="rowdiv" style="margin-top: 10px;font-size:14px">
+                    <p style="font-weight:normal">
+                        Click the button to convert the PowerPoint presentation to PDF document by using Essential Presentation and Essential PDF.
+                        <br />
+                        <b>Note:</b> Adobe Reader or its equivalent is required to view the resultant document.
+
+                    </p>
+                </div>
+                <div class="rowdiv2" style="margin-top: 10px">
+                    <div>
+                        <input type="button" value="Choose File" class ="e-btn" onclick="openPage()">
+                        <input type="text" id="fileNameBox" value="Template.pptx" class ="e-input" style="width: 300px;border : none;" readonly="readonly" style="border:none" />
+                        <input type="file" name="file" id="fileUpload" accept=".pptx" style="display:block;visibility:hidden;width:0;height:0;">
+                        <br />
+                    </div>
+                    <div style="margin-top: 8px">
+                    PDF Options
+                    <br />
+                    <input type="checkbox" name="renderingMode1" value="PreserveFormFields" checked="true" id="preserveFormFields" />
+                    <label for="preserveFormFields" style="font-weight:normal">
+                        Preserve form fields by converting shapes with names starting with 'FormField_' into editable text form fields in the PDF.
+                    </label>
+                    <br />
+                    </div>
+                    <div style="margin-top: 8px">
+                        <input class="e-btn" type="submit" value="Convert to PDF" name="button" style="width:170px; text-transform:capitalize" />
+                        <br />
+                        <div class="text-danger">
+                            @Model.Message
+                        </div>
+                    </div>
+                </div>
+                <br />
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+<script>
+    function openPage() {
+        document.getElementById('fileUpload').click();
+        document.getElementById('fileUpload').addEventListener('change', readFile, false);
+    }
+    function readFile(evt) {
+        var upoadedFiles = evt.target.files;
+        filename = upoadedFiles[0].name;
+        document.getElementById('fileNameBox').value = filename;
+    }
+</script>
+@section Title{
+                    <title>ASP.NET Core PowerPoint Library – Convert PPTX to PDF Demo| Syncfusion</title> 
+                }
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core PowerPoint Library demo to convert presentations into PDFs while preserving layout, formatting, and structure during export process."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""PPTX To PDF"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's PPTX To PDF demo converts presentations into PDFs while preserving layout, formatting, and structure during export process."",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/pptxtopdf"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""PPTX To PDF – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/pptxtopdf"",
+    ""description"": ""Demo page showcasing how to convert PPTX into PDFs while preserving layout, formatting, and structure using Syncfusion's PowerPoint library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""PowerPoint"",""item"": ""https://document.syncfusion.com/demos/powerpoint/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""PPTX To PDF"",""item"": ""https://document.syncfusion.com/demos/powerpoint/pptxtopdf""}
+    ]
+}")
+</script>
+}
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core PowerPoint Library – Convert PPTX to PDF Example</h1>
+                }

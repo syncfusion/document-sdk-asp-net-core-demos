@@ -1,0 +1,307 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.DocumentChunking.CreateChunks
+
+@section ActionDescription {
+    This sample demonstrates how to split PDF, Word, Excel, PowerPoint, and Markdown documents into logical chunks and view the result as JSON.
+}
+@section Meta {
+    <meta name="description" content="This example demonstrates document chunking in ASP.NET Core using the Syncfusion Document Chunking library." />
+}
+@section Title {
+    <title>ASP.NET Core Document Chunking JSON Example - Syncfusion Demos</title>
+}
+@section Header {
+    <h1 class="sb-sample-text">Example of Document Chunking in ASP.NET Core</h1>
+}
+@section Description {
+    <p>Document chunking makes it easier to divide documents into meaningful content blocks for AI-powered search, summarization, and information retrieval. This sample allows you to upload a supported document, select an appropriate chunking mode, and view the extracted chunks along with their metadata and citation details.</p>
+    <p>Features:</p>
+    <ul>
+        <li>Chunk PDF, Word, Excel, PowerPoint, and Markdown documents</li>
+        <li>Select from automatic and format-specific chunking modes</li>
+        <li>Extract text and table content as meaningful chunks</li>
+        <li>Include relevant metadata with each chunk</li>
+        <li>Include citation details for tracing chunks to their original locations</li>
+    </ul>
+}
+@section ControlsSection {
+    <div class="control-section document-chunking-sample">
+        <style>
+            .document-chunking-sample { width: 100%; box-sizing: border-box; color: inherit; font-size: 14px; }
+            .chunk-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: stretch; }
+            .chunk-layout:has(.chunk-output:not(.visible)) { grid-template-columns: 1fr; }
+            .chunk-layout:has(.chunk-output.visible) { min-height: 560px; }
+            .chunk-output-wrap { position: relative; min-width: 0; min-height: 0; height: 100%; align-self: stretch; }
+            .chunk-upload, .chunk-output { width: 100%; box-sizing: border-box; border: none; border-radius: 0; padding: 10px 0 0; background: transparent; }
+            .chunk-upload > p { margin: 0 0 16px; line-height: 1.5; }
+            .chunk-fields { display: block; margin-top: 20px; }
+            .chunk-field { min-width: 0; }
+            .chunk-field label { display: block; font-weight: 600; margin-bottom: 8px; }
+            .chunk-mode-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; }
+            .chunk-mode-row select { width: 160px; flex: 0 0 160px; min-height: 36px; height: 36px; padding: 6px 10px; border: 1px solid #c8cfd9; border-radius: 4px; background: #fff; color: #1f2937; box-sizing: border-box; }
+            .chunk-mode-row .e-btn { height: 36px; line-height: 1; display: inline-flex; align-items: center; flex: 0 0 auto; white-space: nowrap; }
+            .chunk-file-name { margin-top: 12px; color: inherit; opacity: 0.75; overflow-wrap: anywhere; }
+            .chunk-error { color: #c0392b; margin-top: 12px; line-height: 1.4; }
+            .chunk-output { position: absolute; inset: 0; display: none; overflow: hidden; padding: 10px 0 0; height: 100%; }
+            .chunk-output.visible { display: flex; flex-direction: column; }
+            .chunk-output pre { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 100%; height: 100%; overflow: auto; box-sizing: border-box; margin: 0; background: #fff; color: inherit; border: 1px solid #e0e0e0; padding: 18px; border-radius: 0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+            .chunk-output-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+            .chunk-output-actions strong { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+            .chunk-feedback { display: none; flex: 1 1 100%; color: #16803c; font-size: 13px; }
+            .chunk-feedback.error { color: #c0392b; }
+            body.tailwind3-dark .chunk-mode-row select,
+            body.fluent-dark .chunk-mode-row select,
+            body.fluent2-dark .chunk-mode-row select,
+            body.material-dark .chunk-mode-row select,
+            body.material3-dark .chunk-mode-row select,
+            body.fabric-dark .chunk-mode-row select,
+            body.bootstrap-dark .chunk-mode-row select,
+            body.bootstrap5-dark .chunk-mode-row select,
+            body.bootstrap5\.3-dark .chunk-mode-row select {
+                color: #e5e7eb;
+                border-color: #64748b;
+                background: #111827;
+            }
+            body.highcontrast .chunk-mode-row select,
+            body.fluent2-highcontrast .chunk-mode-row select {
+                color: #fff;
+                border-color: #fff;
+                background: #000;
+            }
+            body.highcontrast .chunk-mode-row select option,
+            body.fluent2-highcontrast .chunk-mode-row select option {
+                color: #fff;
+                background: #000;
+            }
+            body.tailwind3-dark .chunk-output pre,
+            body.fluent-dark .chunk-output pre,
+            body.fluent2-dark .chunk-output pre,
+            body.material-dark .chunk-output pre,
+            body.material3-dark .chunk-output pre,
+            body.fabric-dark .chunk-output pre,
+            body.bootstrap-dark .chunk-output pre,
+            body.bootstrap5-dark .chunk-output pre,
+            body.bootstrap5\.3-dark .chunk-output pre {
+                border-color: #4b5563;
+                background: transparent;
+                color: inherit;
+            }
+            body.highcontrast .chunk-output pre,
+            body.fluent2-highcontrast .chunk-output pre {
+                border-color: #fff;
+                background: #000;
+                color: #fff;
+            }
+            body.tailwind3-dark .chunk-upload .e-btn:not(.e-primary),
+            body.tailwind3-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.fluent-dark .chunk-upload .e-btn:not(.e-primary),
+            body.fluent-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.fluent2-dark .chunk-upload .e-btn:not(.e-primary),
+            body.fluent2-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.material-dark .chunk-upload .e-btn:not(.e-primary),
+            body.material-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.material3-dark .chunk-upload .e-btn:not(.e-primary),
+            body.material3-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.fabric-dark .chunk-upload .e-btn:not(.e-primary),
+            body.fabric-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.bootstrap-dark .chunk-upload .e-btn:not(.e-primary),
+            body.bootstrap-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.bootstrap5-dark .chunk-upload .e-btn:not(.e-primary),
+            body.bootstrap5-dark .chunk-output-actions .e-btn:not(.e-primary),
+            body.bootstrap5\.3-dark .chunk-upload .e-btn:not(.e-primary),
+            body.bootstrap5\.3-dark .chunk-output-actions .e-btn:not(.e-primary) {
+                color: inherit;
+                border-color: #64748b;
+                background: transparent;
+            }
+            body.highcontrast .chunk-upload .e-btn:not(.e-primary),
+            body.highcontrast .chunk-output-actions .e-btn:not(.e-primary),
+            body.fluent2-highcontrast .chunk-upload .e-btn:not(.e-primary),
+            body.fluent2-highcontrast .chunk-output-actions .e-btn:not(.e-primary) {
+                color: #fff;
+                border-color: #fff;
+                background: #000;
+            }
+            body.tailwind3-dark .chunk-feedback,
+            body.fluent-dark .chunk-feedback,
+            body.fluent2-dark .chunk-feedback,
+            body.material-dark .chunk-feedback,
+            body.material3-dark .chunk-feedback,
+            body.fabric-dark .chunk-feedback,
+            body.bootstrap-dark .chunk-feedback,
+            body.bootstrap5-dark .chunk-feedback,
+            body.bootstrap5\.3-dark .chunk-feedback { color: #86efac; }
+            body.tailwind3-dark .chunk-feedback.error,
+            body.fluent-dark .chunk-feedback.error,
+            body.fluent2-dark .chunk-feedback.error,
+            body.material-dark .chunk-feedback.error,
+            body.material3-dark .chunk-feedback.error,
+            body.fabric-dark .chunk-feedback.error,
+            body.bootstrap-dark .chunk-feedback.error,
+            body.bootstrap5-dark .chunk-feedback.error,
+            body.bootstrap5\.3-dark .chunk-feedback.error { color: #fca5a5; }
+            body.highcontrast .chunk-feedback,
+            body.fluent2-highcontrast .chunk-feedback { color: #0f0; }
+            body.highcontrast .chunk-feedback.error,
+            body.fluent2-highcontrast .chunk-feedback.error { color: #ff0; }
+            body.highcontrast .chunk-error,
+            body.fluent2-highcontrast .chunk-error { color: #ff0; }
+        </style>
+
+        <div class="chunk-layout">
+            <div class="chunk-upload">
+                <p>Select a PDF, Word, Excel, PowerPoint, or Markdown document to generate structured chunks and view the results as JSON.</p>
+                @Html.AntiForgeryToken()
+                <button id="chooseChunkFile" class="e-btn" type="button">Choose File</button>
+                <input id="chunkFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.md,.markdown" style="display:none;" />
+                <div id="chunkFileName" class="chunk-file-name">Greenfield_Institute_College_Handbook.pdf</div>
+                <div class="chunk-fields" id="chunkFields" style="display:none;">
+                    <div class="chunk-field">
+                        <label for="chunkMode">Chunking mode</label>
+                        <div class="chunk-mode-row">
+                            <select id="chunkMode"></select>
+                            <button id="chunkButton" class="e-btn" type="button">Chunk document</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="chunkError" class="chunk-error" role="alert"></div>
+            </div>
+
+            <div class="chunk-output-wrap">
+                <div id="chunkOutput" class="chunk-output">
+                    <div class="chunk-output-actions">
+                        <strong id="chunkSummary"></strong>
+                        <button id="copyJson" class="e-btn" type="button">Copy JSON</button>
+                        <button id="downloadJson" class="e-btn" type="button">Download JSON</button>
+                        <span id="chunkFeedback" class="chunk-feedback" role="status" aria-live="polite"></span>
+                    </div>
+                    <pre id="jsonResult"></pre>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            (() => {
+                const modes = {
+                    pdf: ["Auto", "Page", "Paragraph", "Table"],
+                    word: ["Auto", "Paragraph", "Table", "Section"],
+                    excel: ["Auto", "Worksheet", "Table"],
+                    powerpoint: ["Auto", "Slide", "Notes", "Table"],
+                    markdown: ["Auto", "Heading", "Paragraph", "Table"]
+                };
+                const fileType = name => {
+                    const extension = name.split('.').pop().toLowerCase();
+                    if (extension === 'pdf') return 'pdf';
+                    if (['doc', 'docx'].includes(extension)) return 'word';
+                    if (['xls', 'xlsx'].includes(extension)) return 'excel';
+                    if (['ppt', 'pptx'].includes(extension)) return 'powerpoint';
+                    if (['md', 'markdown'].includes(extension)) return 'markdown';
+                    return null;
+                };
+                const fileInput = document.getElementById('chunkFile');
+                document.getElementById('chooseChunkFile').addEventListener('click', () => fileInput.click());
+                const modeSelect = document.getElementById('chunkMode');
+                const fields = document.getElementById('chunkFields');
+                const error = document.getElementById('chunkError');
+                let selectedFile;
+                let jsonText = '';
+
+                // Default document used when no file is uploaded (matches the server-side default).
+                const defaultFile = { name: 'Greenfield_Institute_College_Handbook.pdf' };
+                const currentFile = () => selectedFile || defaultFile;
+
+                const applyModes = type => {
+                    modeSelect.innerHTML = modes[type].map(mode => `<option value="${mode}">${mode}</option>`).join('');
+                    fields.style.display = 'block';
+                };
+                // Initialize the mode selector for the default PDF document.
+                applyModes('pdf');
+
+                fileInput.addEventListener('change', async () => {
+                    selectedFile = fileInput.files[0];
+                    error.textContent = '';
+                    if (!selectedFile) {
+                        document.getElementById('chunkFileName').textContent = `${defaultFile.name} (default)`;
+                        applyModes('pdf');
+                        return;
+                    }
+                    const type = fileType(selectedFile.name);
+                    if (!type) { error.textContent = 'File not supported.'; fields.style.display = 'none'; return; }
+                    if (selectedFile.size > 20 * 1024 * 1024) { error.textContent = 'Maximum file size is (20.0 MB) for this operation...'; fields.style.display = 'none'; return; }
+                    document.getElementById('chunkFileName').textContent = selectedFile.name;
+                    applyModes(type);
+                });
+
+                document.getElementById('chunkButton').addEventListener('click', async event => {
+                    event.target.disabled = true;
+                    error.textContent = '';
+                    try {
+                        const form = new FormData();
+                        // When no file is chosen, upload the default handbook from wwwroot.
+                        let fileToSend = selectedFile;
+                        if (!fileToSend) {
+                            const response = await fetch('@Url.Content("~/DocumentChunking/Greenfield_Institute_College_Handbook.pdf")');
+                            if (!response.ok) throw new Error('Default document could not be loaded.');
+                            const blob = await response.blob();
+                            fileToSend = new File([blob], defaultFile.name, { type: 'application/pdf' });
+                        }
+                        form.append('file', fileToSend);
+                        form.append('mode', modeSelect.value);
+                        form.append('__RequestVerificationToken', document.querySelector('input[name="__RequestVerificationToken"]').value);
+                        const response = await fetch('@Url.Page("/DocumentChunking/CreateChunks")', { method: 'POST', body: form });
+                        const responseText = await response.text();
+                        let result;
+                        try { result = JSON.parse(responseText); }
+                        catch { throw new Error(`Chunking failed (${response.status}).`); }
+                        if (!response.ok) throw new Error(result.error || 'Chunking failed.');
+                        jsonText = JSON.stringify(result.results, null, 2);
+                        document.getElementById('jsonResult').textContent = jsonText;
+                        document.getElementById('chunkSummary').textContent = `Total chunks: ${result.results.reduce((total, item) => total + item.TotalChunks, 0)}`;
+                        document.getElementById('chunkOutput').classList.add('visible');
+                    } catch (exception) { error.textContent = exception.message; }
+                    finally { event.target.disabled = false; }
+                });
+
+                const feedback = document.getElementById('chunkFeedback');
+                let feedbackTimer;
+                const showFeedback = (message, isError = false) => {
+                    clearTimeout(feedbackTimer);
+                    feedback.textContent = message;
+                    feedback.style.display = 'block';
+                    feedback.classList.toggle('error', isError);
+                    feedbackTimer = setTimeout(() => {
+                        feedback.textContent = '';
+                        feedback.style.display = 'none';
+                        feedback.classList.remove('error');
+                    }, 3000);
+                };
+
+                document.getElementById('copyJson').addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(jsonText);
+                        showFeedback('JSON copied to the clipboard.');
+                    } catch {
+                        showFeedback('Unable to copy JSON. Please copy it manually.', true);
+                    }
+                });
+
+                document.getElementById('downloadJson').addEventListener('click', () => {
+                    try {
+                        const blob = new Blob([jsonText], { type: 'application/json' });
+                        const link = document.createElement('a');
+                        const url = URL.createObjectURL(blob);
+                        link.href = url;
+                        link.download = 'document-chunks.json';
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        URL.revokeObjectURL(url);
+                        showFeedback('JSON download started.');
+                    } catch {
+                        showFeedback('Unable to download JSON.', true);
+                    }
+                });
+            })();
+        </script>
+    </div>
+}

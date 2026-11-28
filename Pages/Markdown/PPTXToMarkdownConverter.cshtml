@@ -1,0 +1,85 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Markdown.PPTXToMarkdownConverter
+
+@using Syncfusion.EJ2
+@{
+    var Title = "Essential Markdown : Export, Presentation to Markdown, Conversion : Syncfusion";
+}
+
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("PPTXToMarkdownConverter", "markdown", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the Markdown document generated using the .NET PowerPoint (Presentation) and .NET Markdown libraries. Please note that a text editor or Markdown Viewer is required to view the Markdown document.
+                    <div style="margin-top: 10px">
+                        <div>
+                            <input type="button" value="Choose File" class="e-btn" onclick="openPage()">
+                            <input type="text" id="fileNameBox" class ="e-input" value="PPTXToMarkdown.pptx" readonly="readonly" style="width : 300px;border:none" />
+                            <input type="file" name="file" id="fileUpload" accept=".pptx" style="display:block;visibility:hidden;width:0;height:0;">
+                            <br />
+                        </div>
+                        <div style="margin-top: 8px">
+                            <input class="e-btn" type="submit" value="Convert to Markdown" name="button" style="text-transform:capitalize" />
+                            <br />
+                            <div class="text-danger">
+                                @Model.Message
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+<script>
+    function openPage() {
+        document.getElementById('fileUpload').click();
+        document.getElementById('fileUpload').addEventListener('change', readFile, false);
+    }
+    function readFile(evt) {
+        var upoadedFiles = evt.target.files;
+        filename = upoadedFiles[0].name;
+        document.getElementById('fileNameBox').value = filename;
+    }
+</script>
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to convert the PowerPoint presentation to Markdown using .NET PowerPoint (Presentation) and .NET Markdown libraries.
+    </div>
+}
+@section Description{
+    <div>
+        The .NET PowerPoint (Presentation) library provides support to convert PowerPoint presentations to Markdown.  
+        <ul>
+            <li>
+                You can convert existing PPTX documents or those created using the .NET PowerPoint (Presentation) library to Markdown.
+            </li>
+            <li>
+                You can convert text, tables, hyperlinks, list, and images from PPTX documents to Markdown.
+            </li>
+            <li>
+                You can convert charts, group shapes, OLE objects, and SmartArt from PPTX documents to Markdown, with these elements preserved as images.
+            </li>
+            <li>
+                You can customize the image path while exporting to Markdown.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about PowerPoint to Markdown conversion can be found in this 
+        <a href="https://help.syncfusion.com/document-processing/powerpoint/conversions/powerpoint-to-markdown" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+<meta name="description" content="This example demonstrates the PowerPoint to Markdown conversion in ASP.NET Core PowerPoint (Presentation) and Markdown libraries. Explore here for more details." />
+            }
+@section Title{
+<title>ASP.NET Core Markdown library - Presentation to Markdown Example - Syncfusion Demos </title>
+            }
+@section Header{
+<h1 class='sb-sample-text'>Example of PowerPoint to Markdown in ASP.NET Core Markdown Library</h1>
+            }

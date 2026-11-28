@@ -1,0 +1,132 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Pdf.WordToPDF
+
+@section ControlsSection{
+    <div class="control-section">
+        @{ var Title = "    Essential DocIO (Word) : Word To PDF : Syncfusion"; }
+
+        @{Html.BeginForm("wordtopdf", "pdf", FormMethod.Post, new { enctype = "multipart/form-data", id = "wordtoPDF", @onsubmit = "return appendHashToAction(this);" });
+
+            {
+
+                <div class="tablediv" style="font-size:14px">
+                    <div class="rowdiv">
+                        <text>
+                            Click the button to view the resultant PDF document being converted from Word document using Essential DocIO and Essential PDF. Please note that PDF viewer is required to view the resultant PDF.
+                        </text>
+                        <br />
+                        <br />
+                        <text>Select Document</text>
+                        <br />
+                        <br />
+                        <input type="button" class="e-btn" value="Choose File" onclick="openPageWordPdf()">
+                        <span id="fileNameBoxWordPdf"> No file chosen </span>
+                        <input type="file" id="fileUploadWordPdf" name="file" accept=".doc,.docx,.rtf,.dot,.dotm,.dotx,docm,.xml" style="display:block;visibility:hidden;width:0;height:0;" /> <br />
+                    </div>
+                   <div class="rowdiv">
+                        <div class="celldiv">
+                            <input class="e-btn" type="submit" value="Convert to PDF" name="button" style="width:150px; text-transform:capitalize" />
+                        </div>
+                        <br />
+                        <div class="text-danger">
+                            @Model.Message
+                        </div>
+                    </div>
+                </div>
+
+                Html.EndForm();
+            }}
+    </div>
+    <script>
+        function openPageWordPdf() {
+            document.getElementById('fileUploadWordPdf').click();
+            document.getElementById('fileUploadWordPdf').addEventListener('change', readFileWordPdf, false);
+        }
+        function readFileWordPdf(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxWordPdf').textContent = upoadedFiles[0].name;
+            }
+        }
+    </script>
+}
+@section ActionDescription{
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates how to convert word document to PDF. The Essential PDF supports customization in the conversion such as changing image quality, font embedding and more.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Syncfusion’s Word to PDF demo. Convert Word documents to PDF format programmatically in ASP.NET Core while preserving layout and formatting."/>
+
+                    <script type="application/ld+json">
+                    {
+                      "@@context": "https://schema.org",
+                      "@@type": "SoftwareApplication",
+                      "name": "Word to PDF",
+                      "applicationCategory": "DeveloperApplication",
+                      "operatingSystem": "Any",
+                      "description": "Syncfusion’s Word to PDF demo for converting Word documents into PDF format with layout preservation in ASP.NET Core.",
+                      "url": "https://document.syncfusion.com/demos/pdf/wordtopdf",
+                      "publisher": {
+                        "@@type": "Organization",
+                        "name": "Syncfusion",
+                        "url": "https://www.syncfusion.com"
+                      }
+                    }
+                    </script>
+
+                    <script type="application/ld+json">
+                    {
+                      "@@context": "https://schema.org",
+                      "@@type": "WebPage",
+                      "name": "Word to PDF – Demo",
+                      "url": "https://document.syncfusion.com/demos/pdf/wordtopdf",
+                      "description": "Demo page showcasing how to convert Word documents into PDF format.",
+                      "isPartOf": {
+                        "@@type": "WebSite",
+                        "name": "Syncfusion Document Solutions",
+                        "url": "https://document.syncfusion.com/"
+                      }
+                    }
+                    </script>
+
+                    <script type="application/ld+json">
+                    {
+                      "@@context": "https://schema.org",
+                      "@@type": "BreadcrumbList",
+                      "itemListElement": [
+                        {"@@type": "ListItem","position": 1,"name": "Document Solutions","item": "https://document.syncfusion.com/"},
+                        {"@@type": "ListItem","position": 2,"name": "PDF","item": "https://document.syncfusion.com/demos/pdf/"},
+                        {"@@type": "ListItem","position": 3,"name": "Word to PDF","item": "https://document.syncfusion.com/demos/pdf/wordtopdf"}
+                      ]
+                    }
+                    </script>
+}
+@section Description{
+    <div id="description" style="margin-top: 10px">
+        More information about the Word to PDF conversion can be found in this documentation <a href="https://help.syncfusion.com/file-formats/pdf/working-with-document-conversions#converting-word-documents-to-pdf">section.</a>
+    </div>
+}
+@section Title{
+                    <title>Word to PDF – Convert Word Documents to PDF in ASP.NET Core | Syncfusion</title> 
+}
+@section Header{
+                    <h1 class='sb-sample-text'>Word to PDF – Convert Word Documents to PDF Format</h1>
+}
+<script>
+    function appendHashToAction(form) {
+        try {
+            if (window && window.location && window.location.hash) {
+                // Ensure we don't duplicate the hash
+                var hash = window.location.hash;
+                if (form.action.indexOf(hash) === -1) {
+                    form.action = form.action + hash;
+                }
+            }
+        }
+        catch (e) {
+            // swallow any errors to avoid blocking form submit
+        }
+        return true;
+    }
+</script>

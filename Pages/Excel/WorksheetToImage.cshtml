@@ -1,0 +1,129 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.WorksheetToImage
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("worksheettoimage", "excel", FormMethod.Post);
+            {
+                <p style="font-weight:normal">
+                    Click the "Input Template" button to view the input Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+                </p>
+                <p style="font-weight:normal">
+                    Click the "Convert To Image" button to view the converted image.
+                </p>
+                <br />
+
+                <div class="celldiv">
+                    <div>
+                        Image Format :
+                        <input type="radio" id="PNG" name="SaveOption" value="png" checked="checked" />
+                        <label for="PNG" style="font-weight:normal">PNG</label>
+                        &nbsp;
+                        <input type="radio" id="JPEG" name="SaveOption" value="jpeg" />
+                        <label for="JPEG" style="font-weight:normal">JPEG</label>
+                    </div>
+                </div>
+                <br />
+                <div class="celldiv">
+                    <input id="inputbtn" class="e-btn" type="submit" name="button" value="Input Template" style="width:135px;padding-left:0.5em;text-transform:capitalize" />
+                    <input id="convertbtn" class="e-btn" type="submit" name="button" value="Convert To Image" style="padding-left:0.5em;text-transform:capitalize" />
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+}
+@section ActionDescription {
+    This sample demonstrates how to convert Worksheets to images using Essential XlsIO.
+}
+@section Meta {
+    <meta name="description" content="Try Syncfusion’s Worksheet To Image conversion demo using XlsIO." />
+}
+@section Description {
+    <div class="rowdiv">
+        A worksheet is converted to an image with few limitations. The image is of any format, and can also be saved as the memory stream.
+        <br />
+        <br />
+        <b>Features</b>
+        <br />
+        <ul>
+            <li>Convert entire Excel worksheet into Image.</li>
+            <li>Convert specific Excel range into Image.</li>
+            <li>Convert Excel document with,</li>
+            <li>Pivot tables</li>
+            <li>Conditional formatting</li>
+            <li>Styles</li>
+            <li>Rich-text formatting</li>
+            <li>Text alignments</li>
+            <li>Images</li>
+            <li>Text boxes</li>
+            <li>Unicode characters</li>
+        </ul>
+    </div>
+}
+@section Title {
+        <title>Convert Worksheet to Image Demo | Syncfusion</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Convert Worksheet to Image</h1>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Worksheet To Image"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Try Syncfusion’s Worksheet To Image conversion using XlsIO."",
+        ""url"": ""https://document.syncfusion.com/demos/excel/worksheettoimage"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Worksheet To Image – Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/worksheettoimage"",
+        ""description"": ""Try Syncfusion’s Worksheet To Image conversion using XlsIO."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Worksheet To Image"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/worksheettoimage""
+            }
+        ]
+    }")
+    </script>
+}

@@ -1,0 +1,117 @@
+@using Syncfusion.EJ2
+@model UserRegisterationModel
+@{
+    ViewData["Title"] = "    Essential PDF : Form Filling : Syncfusion";
+}
+
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("formfilling", "pdf", FormMethod.Post);
+            {
+                <div style="font-size:14px">
+                    
+                    <div class="Outer" style="font-size:14px">
+                        This sample shows how to fill the existing form fields in a PDF document. It also supports flattening the form fields. Please note that Adobe Reader or its equivalent is required to view
+                        the resultant document
+                    </div>
+                    <br />
+                    <div class="form-group">
+                        <label for="Name">Name</label>
+                        @Html.TextBoxFor(m => m.Name, new { @class = "e-input", @id = "Name" })
+
+                        <label for="Gender">Gender</label>
+                        <ejs-dropdownlist id="Gender" name="Gender" dataSource="@Model.GenderOptions" placeholder="Select Gender" popupHeight="200px" value="@Model.Gender">
+                            <e-dropdownlist-fields text="Text" value="Value"></e-dropdownlist-fields>
+                        </ejs-dropdownlist>
+
+                        <label for="DateOfBirth">Date of Birth</label>
+                        <ejs-datepicker id="DateOfBirth" name="DateOfBirth" format="MM/dd/yyyy" value="@Model.DateOfBirth" placeholder="Select Date"></ejs-datepicker>
+
+                        <label for="EmailID">Email ID</label>
+                        @Html.TextBoxFor(m => m.EmailID, new { @class = "e-input", @type = "email", @id = "EmailID" })
+
+                        <label for="StateDropdown">Coming from</label>
+                        <ejs-dropdownlist id="StateDropdown" name="StateDropdown" dataSource="@Model.States" placeholder="Select State" popupHeight="200px" value="@Model.StateDropdown">
+                            <e-dropdownlist-fields text="Text" value="Value"></e-dropdownlist-fields>
+                        </ejs-dropdownlist>
+
+                        <ejs-checkbox id="Newsletter" name="Newsletter" checked="@Model.Newsletter" label="Would you like to receive our Newsletter?"></ejs-checkbox>
+                    </div>
+                    <input id="viewTemplate" class="e-btn" type="submit" name="viewTemplate" value="View Template" style="width: 150px; text-transform:capitalize" />
+                    <input id="fillForm" class="e-btn" type="submit" name="fillForm" style="width:150px; text-transform:capitalize" value="Fill Form" />
+                    <input id="fillAndFlatten" class="e-btn" type="submit" name="fillAndFlatten" style="width:150px; text-transform:capitalize" value="Fill and Flatten" />
+                </div>
+                Html.EndForm();
+            }
+        }
+         <div class="text-danger">
+            @ViewBag.RateLimitMessage
+        </div>
+    </div>
+}
+
+@section ActionDescription{
+    <p>
+        This sample demonstrates how to fill and flatten the form fields to personalize your PDF document.It is also possible to create, edit, and delete the form fields using the Essential PDF library.
+    </p>
+}
+@section Meta{
+    <meta name="description" content="Syncfusion’s PDF Form Filling demo. Fill and populate PDF forms programmatically in ASP.NET Core with dynamic data and efficient form processing." />
+
+    <script type="application/ld+json">
+	{
+	  "@@context": "https://schema.org",
+	  "@@type": "SoftwareApplication",
+	  "name": "PDF Form Filling",
+	  "applicationCategory": "DeveloperApplication",
+	  "operatingSystem": "Any",
+	  "description": "Syncfusion’s PDF Form Filling demo for filling and populating PDF forms programmatically in ASP.NET Core.",
+	  "url": "https://document.syncfusion.com/demos/pdf/formfilling",
+	  "publisher": {
+	    "@@type": "Organization",
+	    "name": "Syncfusion",
+	    "url": "https://www.syncfusion.com"
+	  }
+	}
+	</script>
+
+	<script type="application/ld+json">
+	{
+	  "@@context": "https://schema.org",
+	  "@@type": "WebPage",
+	  "name": "PDF Form Filling – Demo",
+	  "url": "https://document.syncfusion.com/demos/pdf/formfilling",
+	  "description": "Demo page showcasing how to fill and populate PDF forms programmatically.",
+	  "isPartOf": {
+	    "@@type": "WebSite",
+	    "name": "Syncfusion Document Solutions",
+	    "url": "https://document.syncfusion.com/"
+	  }
+	}
+	</script>
+
+	<script type="application/ld+json">
+	{
+	  "@@context": "https://schema.org",
+	  "@@type": "BreadcrumbList",
+	  "itemListElement": [
+	    {"@@type": "ListItem","position": 1,"name": "Document Solutions","item": "https://document.syncfusion.com/"},
+	    {"@@type": "ListItem","position": 2,"name": "PDF","item": "https://document.syncfusion.com/demos/pdf/"},
+	    {"@@type": "ListItem","position": 3,"name": "PDF Form Filling","item": "https://document.syncfusion.com/demos/pdf/formfilling"}
+	  ]
+	}
+	</script>
+}
+@section Description{
+    <p>
+        This feature can be used in filling forms from the database or from user, and read form fields for transferring user data to database.
+        More information about the forms can be found in this documentation <a href="https://help.syncfusion.com/file-formats/pdf/working-with-forms">section.</a>
+    </p>
+}
+@section Title{
+    <title>PDF Form Filling – Fill PDF Forms Programmatically in ASP.NET Core | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>PDF Form Filling – Fill and Populate PDF Forms Easily</h1>
+}

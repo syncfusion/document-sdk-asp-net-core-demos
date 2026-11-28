@@ -1,0 +1,147 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.ExtractText
+
+@using Syncfusion.EJ2
+
+@{ ViewData["Title"] = "JavaScript PDF Library : Extract Text : Syncfusion"; }
+@{ var Title = "JavaScript PDF Library : Extract Text : Syncfusion"; }
+<script type="text/javascript">
+    // --- Configuration Constants ---
+    // Template PDF URL for text extraction demonstration
+    const templateURL = 'https://cdn.syncfusion.com/content/pdf-resources/pdf-succinctly.pdf';
+    // Output filename for extracted text
+    const outputFileName = 'Sample.txt';
+
+    // --- Initialize Button Event Handlers ---
+    // Wire up button click events on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const viewButton = document.getElementById('viewtemplatebtn');
+        const extractButton = document.getElementById('normalbtn');
+        
+        if (viewButton) {
+            viewButton.onclick = viewTemplate;
+        }
+        if (extractButton) {
+            extractButton.onclick = extractText;
+        }
+    });
+
+    // --- View Template Function ---
+    // Downloads and displays the template PDF document
+    async function viewTemplate() {
+        try {
+            // Fetch the sample PDF bytes from the remote URL
+            const pdfBytes = await readFromPdfResources(templateURL);
+            // Download the PDF file for viewing
+            downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), 'PDF_Succinctly.pdf');
+        } catch (err) {
+            console.error('View Template failed:', err);
+            alert('Failed to view template. Please try again.');
+        }
+    }
+
+    // --- Extract Text Function ---
+    // Extracts text content from the PDF document and downloads as text file
+    async function extractText() {
+        try {
+            // Fetch the sample PDF bytes from the remote URL
+            const pdfBytes = await readFromPdfResources(templateURL);
+            // Create a PdfDocument instance from the fetched bytes
+            const pdf = new ej.pdf.PdfDocument(pdfBytes);
+            // Create a PdfDataExtractor bound to the PdfDocument
+            const extractor = new ej.pdfdataextract.PdfDataExtractor(pdf);
+            
+            // Extract text across the full page range using synchronous method
+            const text = extractor.extractTextSync({
+                startPageIndex: 0,
+                endPageIndex: pdf.pageCount - 1
+            });
+            
+            // Destroy the document instance to free resources
+            pdf.destroy();
+            
+            // Create a Blob with text content and download
+            downloadBlob(new Blob([text], { type: 'text/plain' }), outputFileName);
+        } catch (err) {
+            console.error('Extract Text failed:', err);
+            alert('Failed to extract text. Please try again.');
+        }
+    }
+
+    // --- Helper Function: Read PDF from Resources ---
+    // Fetches PDF data from remote URL and converts to Uint8Array format
+    async function readFromPdfResources(url) {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch PDF: ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        return new Uint8Array(arrayBuffer);
+    }
+
+    // --- Helper Function: Download Blob ---
+    // Creates temporary download link and triggers file download
+    function downloadBlob(blob, fileName) {
+        // Create a temporary URL for the Blob
+        const url = URL.createObjectURL(blob);
+        // Create an anchor element for download
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = fileName;
+        // Append to DOM and trigger click
+        document.body.appendChild(anchor);
+        anchor.click();
+        // Clean up resources
+        document.body.removeChild(anchor);
+        URL.revokeObjectURL(url);
+    }
+</script>
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <text class="rowdiv">
+                Click the button to extract the text from the PDF document using JavaScript PDF Library.
+            </text>
+            <div class="tablediv" style="font-size:14px">
+                <div class="rowdiv">
+                    <div class="celldiv">
+                        <table style="width:100%">
+                            <tr>
+                                <td align="left">
+                                    <br />
+                                    <button id="viewtemplatebtn" class="e-btn" style="width: 150px; text-transform:capitalize">View
+                                        Template</button>
+                                    <button id="normalbtn" class="e-btn" style="width: 150px; text-transform:capitalize; margin-left: 8px">Extract
+                                        Text</button>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section ActionDescription {
+    <div id="action-description" style="margin-top: 10px">
+        <p>This sample demonstrates <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/text-extraction" style="text-decoration: none;">how to
+            extract text from the PDF document</a>.</p>
+    </div>
+}
+@section Meta {
+    <meta name="description" content="This example demonstrates the Text Extraction in JavaScript PDF Library. Explore here for more details." />
+}
+@section Description {
+    <div id="description" style="margin-top: 10px">
+        <p>
+            This feature can be used to extract information such as user data, billing information from invoice, address,
+            and so on from the PDF document for indexing and archiving.
+        </p>
+    </div>
+}
+@section Title {
+    <title>JavaScript PDF Library - Extract Text Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Extract Text Example in JavaScript PDF Library</h1>
+}

@@ -1,0 +1,88 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.XMLMapping
+
+@using Syncfusion.EJ2
+@{ var Title = "Essential DocIO (Word) : XML Mapping : Syncfusion"; }
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("xmlmapping", "word", FormMethod.Post);
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated Word document. Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document.
+                    <div class="rowdiv" style="margin-top: 8px">
+                        <input id="generate" name="Group" class="e-btn" type="submit" value="Generate Document" style="text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to map custom XML parts to content controls in the Word document using Essential DocIO.
+    </div>
+}
+@section Description{
+    <div>
+        DocIO allows you to bind content controls to XML elements that are embedded in the document. When you bind a content control to a custom XML part, two-way data binding is automatically enabled.
+    </div>
+    <div style="margin-top: 15px">
+        More information about the content controls can be found in this
+        <a href="https://help.syncfusion.com/file-formats/docio/working-with-content-controls" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core Word Library demo to map XML data into content controls. Bind custom data into fields with structured mapping and dynamic update features."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""XML Mapping"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's XML Mapping demo to map XML data into content controls in DOCX files. Bind custom data with structured mapping."",
+    ""url"": ""https://document.syncfusion.com/demos/word/xmlmapping"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""XML Mapping – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/xmlmapping"",
+    ""description"": ""Demo page showcasing how to map XML data, bind content controls in Word documents using Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""Word"",""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""XML Mapping"",""item"": ""https://document.syncfusion.com/demos/word/xmlmapping""}
+    ]
+}")
+</script>
+}
+@section Title{
+                    <title>ASP.NET Core Word Library - Map XML Data Demo | Syncfusion</title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Map XML Data in Word Documents Example</h1>
+                }

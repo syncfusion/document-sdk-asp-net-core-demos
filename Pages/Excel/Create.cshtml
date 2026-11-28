@@ -1,0 +1,109 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.Create
+@section ActionDescription {
+    This sample demonstrates how to create a simple spreadsheet document using XlsIO.
+}
+
+@section Meta {
+    <meta name="description" content="Try Syncfusion’s Create Excel demo using XlsIO." />
+}
+@section Description {
+    Looking for the full .NET Excel Library overview, features, pricing, and documentation? Visit the <a href="https://www.syncfusion.com/document-sdk/net-excel-library">.NET Excel Library.</a> page.
+}
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("create", "excel", FormMethod.Post);
+            {
+                <p style="font-weight:normal">
+                    Click the "Create Document" button to view the created Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+                </p>
+                <br />
+                <div>
+                    <div>
+                        Save As
+                        <select name="saveOption" id="saveOptions" style="width:auto;margin-left:1rem" class="e-dropdown-popup">
+                            <option>XLS</option>
+                            <option selected>XLSX</option>
+                            <option>XLSM</option>
+                            <option>XLTM</option>
+                            <option>XLTX</option>
+                            <option>CSV</option>
+                            <option>TSV</option>
+                        </select>
+                    </div>
+                </div>
+                <br />
+                <div class="celldiv">
+                    <input id="createbtn" class="e-btn" type="submit" name="button" value="Create Document" style="width:160px; text-transform:capitalize" />
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section Title {
+        <title>Creat Excel Demo | Syncfusion</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Create Excel Document</h1>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Create"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Try Syncfusion’s Create Excel demo using XlsIO."",
+        ""url"": ""https://document.syncfusion.com/demos/excel/create"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Create – Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/create"",
+        ""description"": ""Try Syncfusion’s Create Excel demo using XlsIO."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Create"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/create""
+            }
+        ]
+    }")
+    </script>
+}

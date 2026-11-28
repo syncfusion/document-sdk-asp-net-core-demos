@@ -1,0 +1,317 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.DigitalSignature
+
+@section ControlsSection{
+
+    <div class="control-section">
+        @{Html.BeginForm("digitalsignature", "word", FormMethod.Post, new { enctype = "multipart/form-data", id = "digitalSign", @onsubmit = "return appendHashToAction(this);" });
+            {
+        <div style="font-size:14px">
+            <table>
+                <tr>
+                    <td>
+                        Click the button to create and digitally sign a Word document using the .NET Word (DocIO) Library. Please note that a valid certificate is required to digitally sign the generated document.
+                    </td>
+                </tr>
+            </table>
+        </div>
+               <div id="errorlabel" value="error">
+                    <p style="color: #FF0000;">
+                        @Html.Label("", (string)Model.lab)
+                </div>
+               <div class="tablediv" style="font-size:14px">
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Signature Settings</span>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px; ">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td valign="middle" style="padding-left: 0px; width: 100%;">
+                                                               <label style="font-weight:bold">
+                                                                   Signature Standard :&nbsp;&nbsp;&nbsp;
+                                                               </label>
+                                                                   <ejs-radiobutton checked="true" value="XML-DSig" label="XML-DSig" name="SignatureStandard" id="RadioButtonList1" />
+                                                                   &nbsp;
+                                                                   <ejs-radiobutton value="XAdES" name="SignatureStandard" label="XAdES" id="RadioButtonList2_1" />
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td valign="middle" style="padding-left: 0px; width: 100%;">
+                                                               <br />
+                                                               <label style="font-weight:bold">
+                                                                   Signature Type : &nbsp;&nbsp;&nbsp;
+                                                               </label>
+                                                                   <ejs-radiobutton value="Visible" checked="true" name="SignatureType" label="Visible" id="RadioButtonList3_0" change="onSignatureTypeChanged"/>
+                                                                &nbsp;
+                                                                   <ejs-radiobutton value="Invisible" name="SignatureType" label="Invisible" id="RadioButtonList3_1" change="onSignatureTypeChanged"/>
+                                                                &nbsp;
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+                   <br />
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Sign new Word document</span><br>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px; ">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <div style="margin-bottom:8px; font-weight:normal;">
+                                                                   Create a new Word document and digitally sign it using the selected signature settings.
+                                                               </div>
+                                                               <input name="submit" class="e-btn" id="submit" type="submit" value="Create and Sign Word Document" style="width: 240px;" />
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+                   <br />
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Sign existing Word document</span><br>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px;">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td align="left" width="100%">
+                                                               <div>
+                                                                   <text for="page index">Source</text><br />
+                                                                   <input type="button" class="e-btn" value="Choose File" onclick="openPageWordDoc()">
+                                                                   <span id="fileNameBoxWordDoc"> No file chosen </span>
+                                                                   <input type="file" id="fileUploadWordDoc" name="worddocument" accept=".docx" style="display:block;visibility:hidden;width:0;height:0;" />
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr id="signatureImageRow">
+                                                           <td align="left">
+                                                               <br />
+                                                               <text>Signature Image</text><br />
+                                                                <input type="button" class="e-btn" value="Choose Image" onclick="openPageImage()" id="chooseImageBtn">
+                                                                <span id="fileNameBoxImage"> No file chosen </span>
+                                                                <input type="file" id="fileUploadImage" name="image" accept="image/*" style="display:block;visibility:hidden;width:0;height:0;" />
+                                                           </td>
+                                                           </tr>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <br />
+                                                               <text>Certificate</text><br />
+                                                                <input type="button" class="e-btn" value="Choose Certificate" onclick="openCertificate()">
+                                                                <span id="fileNameBoxCertificate"> No file chosen </span>
+                                                                <input type="file" id="fileUploadCertificate" name="certificate" accept=".pfx, application/pfx" style="display:block;visibility:hidden;width:0;height:0;" />
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td align="left" width="100%">
+                                                               <br />
+                                                               <div>
+                                                                   <text>Password</text>
+                                                                   <label>
+                                                                       <input type="password" class="e-input" style="width: 103%; margin-left: 105px" id="password" value="" textmode="Password"
+                                                                              name="password">
+                                                                   </label>
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td>
+                                                               <div style="line-height: 23px;">
+                                                                   <span id="label1">Comment</span>
+                                                                   <label>
+                                                                       <input type="text" class="e-input" style="width: 103%; margin-left: 105px" id="Comment" value=""
+                                                                              name="Comment">
+                                                                   </label>
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <input name="submit" class="e-btn" type="submit" id="submit" value="Sign Word Document" style="width: 160px; text-transform:capitalize" />
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+               </div>
+               
+                Html.EndForm();
+            }
+        }
+</div>
+    <script>
+        function openPageWordDoc() {
+            document.getElementById('fileUploadWordDoc').click();
+            document.getElementById('fileUploadWordDoc').addEventListener('change', readFileWordDoc, false);
+        }
+        function readFileWordDoc(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxWordDoc').textContent = upoadedFiles[0].name;
+            }
+        }
+        function openPageImage() {
+            document.getElementById('fileUploadImage').click();
+            document.getElementById('fileUploadImage').addEventListener('change', readFileImage, false);
+        }
+        function readFileImage(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxImage').textContent = upoadedFiles[0].name;
+            }
+        }
+        function openCertificate() {
+            document.getElementById('fileUploadCertificate').click();
+            document.getElementById('fileUploadCertificate').addEventListener('change', readFileCertificate, false);
+        }
+        function readFileCertificate(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxCertificate').textContent = upoadedFiles[0].name;
+            }
+        }
+        function onSignatureTypeChanged(args) {
+    var imageRow = document.getElementById("signatureImageRow");
+
+    if (args.value === "Invisible") {
+        imageRow.style.display = "none";
+    }
+    else {
+        imageRow.style.display = "";
+    }
+}
+
+window.onload = function () {
+    document.getElementById("signatureImageRow").style.display = "";
+};
+    </script>
+}
+@section ActionDescription{
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates how to digitally sign the Word document with the PFX certificate file using .NET Word (DocIO) Library.
+    </div>
+}
+@section Description{
+    <div>
+        The .NET Word Library (DocIO) allows you to secure Word documents by applying digital signatures programmatically to protect content authenticity and integrity.
+        <ul>
+            <li>
+                Digitally sign Word documents using X509 certificates such as .pfx files with private keys.
+            </li>
+            <li>
+                Sign documents with visible signatures applied to signature placeholders (signature lines) or with invisible digital signatures
+            </li>
+            <li>
+                Add, remove, and verify digital signatures programmatically within your document workflows.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about the Digital Signature can be found in this 
+        <a href="https://help.syncfusion.com/document-processing/word/word-library/net/working-with-digital-signature" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Explore ASP.NET Core Word Library demo to digitally sign Word documents with PFX certificate files, verify authenticity, and ensure secure processing."/>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Digital Signature"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Digital Signature demo to digitally sign a Word document from a template and verify authenticity using signing functionality."",
+    ""url"": ""https://document.syncfusion.com/demos/word/digitalsignature"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Digital Signature - Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/digitalsignature"",
+    ""description"": ""Demo page showcasing how to digitally sign Word templates and verify authenticity using signing functionality through Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"", ""position"": 1, ""name"": ""Document Solutions"", ""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"", ""position"": 2, ""name"": ""Word"", ""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"", ""position"": 3, ""name"": ""Digital Signature"", ""item"": ""https://document.syncfusion.com/demos/word/digitalsignature""}
+        ]
+    }
+}")
+</script>
+}
+@section Title{
+    <title>ASP.NET Core Word Library – Digital Signature Demo | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>ASP.NET Core Word Library – Digital Signature Example</h1>
+}
+<script>
+    function appendHashToAction(form) {
+        try {
+            if (window && window.location && window.location.hash) {
+                // Ensure we don't duplicate the hash
+                var hash = window.location.hash;
+                if (form.action.indexOf(hash) === -1) {
+                    form.action = form.action + hash;
+                }
+            }
+        }
+        catch (e) {
+            // swallow any errors to avoid blocking form submit
+        }
+        return true;
+    }
+</script>

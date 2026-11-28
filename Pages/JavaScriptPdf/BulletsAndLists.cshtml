@@ -1,0 +1,157 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.BulletsAndLists
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Bullets and Lists : Syncfusion"; }
+
+<script type="text/javascript">
+    // Initialize button and event handler
+    document.addEventListener('DOMContentLoaded', function () {
+        const successButton = document.getElementById('successbtn');
+        if (successButton) {
+            successButton.onclick = createAndSavePdf;
+        }
+    });
+
+    // Main function to create and save PDF with bullets and lists
+    async function createAndSavePdf() {
+        try {
+            // --- Create PDF Document ---
+            // Initialize new PDF document instance
+            let pdf = new ej.pdf.PdfDocument();
+            // Add a new page to the document
+            let page = pdf.addPage();
+
+            // --- Embed Fonts ---
+            // Embed various fonts for title, body text, and list items
+            let font1 = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 14, ej.pdf.PdfFontStyle.bold);
+            let font2 = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 12, ej.pdf.PdfFontStyle.regular);
+            let font3 = pdf.embedFont(ej.pdf.PdfFontFamily.timesRoman, 10, ej.pdf.PdfFontStyle.bold);
+            let font4 = pdf.embedFont(ej.pdf.PdfFontFamily.timesRoman, 10, ej.pdf.PdfFontStyle.italic);
+            let font5 = pdf.embedFont(ej.pdf.PdfFontFamily.timesRoman, 10, ej.pdf.PdfFontStyle.regular);
+
+            // --- Draw Title and Introductory Content ---
+            // Draw the main title for list features
+            page.graphics.drawString('List Features', font1, { x: 225, y: 10, width: 300, height: 100 }, new ej.pdf.PdfBrush({ r: 0, g: 0, b: 139 }));
+            // Draw introductory paragraph explaining list capabilities
+            page.graphics.drawString('This sample demonstrates various features of bullets and lists. A list can be ordered and Unordered. Essential PDF provides support for creating and formatting ordered and unordered lists.', font2, { x: 0, y: 50, width: page.graphics.clientSize.width, height: page.graphics.clientSize.height - 50 }, new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 }));
+
+            // --- Create String Format for Lists ---
+            // Configure string format with line spacing for list items
+            let format = new ej.pdf.PdfStringFormat();
+            format.lineSpacing = 10;
+
+            // --- Create Main Unordered List ---
+            // Initialize main unordered list with disk-style bullets
+            const collection = new ej.pdf.PdfListItemCollection(['List of Essential Studio products', 'IO products']);
+            let unorderedList = new ej.pdf.PdfUnorderedList(collection, { format: format, font: font3, style: ej.pdf.PdfUnorderedListStyle.disk, indent: 10, textIndent: 10 });
+
+            // --- Create Ordered Sublist for First Item ---
+            // Create ordered sublist for "List of Essential Studio products"
+            let orderedSubList = new ej.pdf.PdfOrderedList(new ej.pdf.PdfListItemCollection(), { brush: new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 }), indent: 20, font: font4, format: format });
+            let products = ['Tools', 'Grid', 'Chart', 'Edit', 'Diagram', 'XlsIO', 'Grouping', 'Calculate', 'PDF', 'HTMLUI', 'DocIO'];
+            products.forEach(function (product) { orderedSubList.items.add(new ej.pdf.PdfListItem('Essential ' + product)); });
+            // Add the ordered sublist to the first main item
+            unorderedList.items.at(0).subList = orderedSubList;
+
+            // --- Create Unordered Sublist for Second Item ---
+            // Create unordered sublist collection with detailed descriptions
+            const subSubListCollection = new ej.pdf.PdfListItemCollection([
+                'Essential PDF: It is a .NET library with the capability to produce Adobe PDF files. It features a full-fledged object model for the easy creation of PDF files from any .NET language. It does not use any external libraries and is built from scratch in C#. It can be used on the server side (ASP.NET or any other environment) or with Windows Forms applications. Essential PDF supports many features for creating a PDF document. Drawing Text, Images, Shapes, etc can be drawn easily in the PDF document.',
+                'Essential DocIO: It is a .NET library that can read and write Microsoft Word files. It features a full-fledged object model similar to the Microsoft Office COM libraries. It does not use COM interop and is built from scratch in C#. It can be used on systems that do not have Microsoft Word installed. Here are some of the most common questions that arise regarding the usage and functionality of Essential DocIO.',
+                'Essential XlsIO: It is a .NET library that can read and write Microsoft Excel files (BIFF 8 format). It features a full-fledged object model similar to the Microsoft Office COM libraries. It does not use COM interop and is built from scratch in C#. It can be used on systems that do not have Microsoft Excel installed, making it an excellent reporting engine for tabular data. ',
+            ]);
+            // Create unordered sublist with square bullet style
+            let unorderedSubList = new ej.pdf.PdfUnorderedList(subSubListCollection, { brush: new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 }), indent: 20, font: font5, format: format, style: ej.pdf.PdfUnorderedListStyle.square });
+
+            // --- Set Image Marker for Sublist ---
+            // Fetch image data and set as marker for the unordered sublist
+            try {
+                const imageData = await fetchImageAsUint8Array('https://cdn.syncfusion.com/content/pdf-resources/logo.png');
+                const imageMarker = { image: new ej.pdf.PdfBitmap(imageData) };
+                unorderedSubList.setMarker(imageMarker);
+            } catch (imageError) {
+                console.warn('Image marker loading failed, continuing with default markers:', imageError);
+            }
+
+            // Add the unordered sublist to the second main item
+            unorderedList.items.at(1).subList = unorderedSubList;
+
+            // --- Draw List on Page ---
+            // Render the complete list structure on the page
+            unorderedList.draw(page, { x: 0, y: 130, width: page.graphics.clientSize.width, height: page.graphics.clientSize.height - 130 });
+
+            // --- Save and Destroy Document ---
+            // Save the generated PDF document
+            pdf.save('BulletsAndLists.pdf');
+            // Destroy the document instance to free resources
+            pdf.destroy();
+        } catch (error) {
+            console.error('Error creating PDF:', error);
+            alert('An error occurred while creating the PDF. Please try again.');
+        }
+    }
+
+    // --- Helper Function: Fetch Image as Uint8Array ---
+    // Retrieves image data from URL and converts to Uint8Array format
+    async function fetchImageAsUint8Array(url) {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) {
+            throw new Error(`Failed to fetch image from ${url}: ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        return new Uint8Array(arrayBuffer);
+    }
+</script>
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <input id="successbtn" class="e-btn" value="Generate PDF" type="button"
+                                    style="width: 150px; text-transform:capitalize" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section ActionDescription{
+    <div id="action-description">
+        <p>
+            This sample demonstrates how to list the content in <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/lists" style="text-decoration: none;">ordered and
+                unordered list</a>. The ordered list can be number or
+            alphabets and the unordered list can be bullets, circles, and disks.
+        </p>
+    </div>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates how to create bullets and lists using the  JavaScript PDF Library. Explore here for more details."/>
+}
+@section Description{
+    <div id="description">
+        <p>
+            You can also create and format ordered and unordered lists in a PDF document, including custom markers, fonts,
+            and nested structures. More information about bullets and lists can be found in this documentation <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/lists" style="text-decoration: none;">section</a>.
+        </p>
+    </div>
+}
+@section Title{
+    <title>JavaScript PDF Library - Bullets and Lists Example - Syncfusion Demos</title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Bullets and Lists in JavaScript PDF Library</h1>
+}

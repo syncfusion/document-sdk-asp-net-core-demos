@@ -1,0 +1,120 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.DataValidation
+@section ActionDescription {
+    This sample demonstrates how to use data validation in spreadsheets using XlsIO.
+}
+
+@section Meta {
+    <meta name="description" content="Try Syncfusion’s Data Validation demo. Control and validate user input in Excel worksheets using XlsIO." />
+}
+
+@section Description {
+        Data validation helps to control the kind of information that is entered in a worksheet cells. It provides users with the following options:
+    <br />
+    <br />
+    <ul>
+        <li>A list of choices</li>
+        <li>Restriction of entries to specific type or size</li>
+    </ul>
+    <br />
+        Essential XlsIO has support for reading and writing data validations. This sample focuses on writing a data validation in an Excel template.
+    <br />
+    <br /><b>Features:</b>
+    <br />
+    <br />
+    <ul>
+        <li>Text validation</li>
+        <li>Validating input text length based on the given constraints</li>
+    </ul>
+}
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("datavalidation", "excel", FormMethod.Post);
+            {
+                <p style="font-weight:normal">
+                    Click the "Create Document" button to view the created Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+                </p>
+                <br />
+                <div>
+                    Save As :
+                    <input type="radio" id="XLS" name="SaveOption" value="Xls" />
+                    <label for="XLS" style="font-weight:normal">XLS</label>
+                    &nbsp;
+                    <input type="radio" id="XLSX" name="SaveOption" value="xlsx" checked="checked" />
+                    <label for="XLSX" style="font-weight:normal">XLSX</label>
+                </div>
+                <br />
+                <div class="celldiv">
+                    <input id="createbtn" class="e-btn" type="submit" name="button" value="Create Document" style="width:160px; text-transform:capitalize" />
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section Title {
+        <title>Excel Data Validation Demo | Syncfusion</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Data Validation in Excel</h1>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Data Validation"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Try Syncfusion’s Data Validation demo. Control and validate user input in Excel worksheets using XlsIO."",
+        ""url"": ""https://document.syncfusion.com/demos/excel/datavalidation"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Data Validation – Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/datavalidation"",
+        ""description"": ""Try Syncfusion’s Data Validation demo. Control and validate user input in Excel worksheets using XlsIO."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Data Validation"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/datavalidation""
+            }
+        ]
+    }")
+    </script>
+}

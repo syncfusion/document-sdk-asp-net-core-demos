@@ -1,0 +1,237 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.Redaction
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Redaction : Syncfusion"; }
+
+<script type="text/javascript">
+    // Helper function to download the input PDF document used to apply redaction
+    function viewTemplate() {
+         readFromPdfResources('credit_card_statement.pdf').then(pdfData =>{
+             downloadPdf(pdfData, "RedactionTemplate.pdf")
+        });
+    }
+    // Helper function to load PDF and apply redaction
+    function redactPdf(pdfBytes, rect) {
+        // Create a document instance from the bytes.
+        var bytes = pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes);
+        var pdf = new ej.pdf.PdfDocument(bytes);
+        var rects = Array.isArray(rect) ? rect : [rect];
+        // Create PDF redactor
+        var redactor = new ej.pdfdataextract.PdfRedactor(pdf);
+        // Loop through each rectangle bound collection
+        var redactions = [];
+        for (var i = 0; i < rects.length; i++) {
+            var r = rects[i];
+            // Create redaction region on page index 0
+            var region = new ej.pdfdataextract.PdfRedactionRegion(0, { x: r.x, y: r.y, width: r.width, height: r.height });
+            // Set fill color to black
+            region.fillColor = { r: 0, g: 0, b: 0 };
+            // Add region to list
+            redactions.push(region);
+        }
+        // Add all regions to redactor
+        redactor.add(redactions);
+        // Apply redactions
+        redactor.redactSync();
+        // Save and download the PDF document.
+        pdf.save('Redaction.pdf');
+        // Destroy the PDF document instance
+        pdf.destroy();
+        return;
+     }
+     // Helper function to read PDF document from resources and apply redaction
+     function redactPdfFromResource() {
+        var rects = [
+          { x: 70, y: 120, width: 200, height: 80},
+          { x: 400, y: 150, width: 100, height: 30}
+        ];
+       readFromPdfResources('credit_card_statement.pdf').then(function (pdfData) {
+         redactPdf(pdfData, rects);
+       });
+     }
+     // Helper function to uploaded PDF document from resources and apply redaction
+     function redactPdfFromUpload() {
+        var fileInput = document.getElementById('pdfFile');
+        var msgSpan   = document.getElementById('fileMessage');
+        if (msgSpan) {
+            msgSpan.style.display = 'none';
+        }
+        var chosenFile = fileInput && fileInput.files && fileInput.files[0];
+        if (!chosenFile) {
+          if (msgSpan) {
+            msgSpan.textContent = 'Choose PDF document to redact';
+            msgSpan.style.display = 'inline';
+          }
+          return;
+        }
+        var x = parseFloat(document.getElementById('x').value);
+        var y = parseFloat(document.getElementById('y').value);
+        var w = parseFloat(document.getElementById('width').value);
+        var h = parseFloat(document.getElementById('height').value);
+        if ([x, y, w, h].some(function (v) { return isNaN(v); })) {
+          alert('Please enter valid numeric values for X, Y, Width, and Height.');
+          return;
+        }
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var rect = { x: x, y: y, width: w, height: h };
+          redactPdf(e.target.result, rect);
+        };
+        reader.readAsArrayBuffer(chosenFile);
+        var nameEl = document.getElementById('pdfFileName');
+        if (nameEl) nameEl.textContent = file.name || '';
+     }
+     // --- Wire up UI once DOM is ready ---
+     document.addEventListener('DOMContentLoaded', function () {
+        var fileUpload = document.getElementById('pdfFile');
+        if (fileUpload) {
+            fileUpload.addEventListener('change', function () {
+                var nameEl = document.getElementById('pdfFileName');
+                if (nameEl) {
+                    nameEl.textContent = (fileUpload.files && fileUpload.files[0] && fileUpload.files[0].name) ? fileUpload.files[0].name : '';
+                }
+            });
+        }
+     });
+</script>
+@section ControlsSection {
+    <style>
+        .redact-panel {
+            border: 1px solid #788DB3;
+            padding: 12px;
+            line-height: 1.4;
+        }
+        .control-section .file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-row-gap: 14px;
+            grid-column-gap: 22px;
+            align-items: center;
+        }
+        .field {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .field .e-input,
+        .field input[type="text"] {
+            width: 180px;
+            max-width: 100%;
+            padding: 8px 10px;
+            box-sizing: border-box;
+        }
+        .field label {
+            min-width: 56px;
+            font-weight: 500;
+        }
+        .file-row {
+            margin-bottom: 12px;
+        }
+        .actions {
+            margin-top: 16px;
+        }
+        .file-name {
+            color: #6b7280;
+        }
+    </style>
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <button id="viewtemplatebtn" class="e-btn" onclick="viewTemplate()"
+                                        style="width: 150px; text-transform:capitalize">
+                                    View Template
+                                </button>
+                                <button id="topRedactBtn" class="e-btn" onclick="redactPdfFromResource()"
+                                        style="width: 150px; text-transform:capitalize; margin-left: 8px">
+                                    Redact PDF
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div style="font-size:14px; margin-top:16px">
+            <div>Use choose file option to select the PDF document and redact the content</div>
+            <div class="redact-panel" style="margin-top:8px;">
+                <div class="file-row">
+                    <input id="pdfFile" class="file-input" type="file" accept="application/pdf">
+                    <label for="pdfFile" class="e-btn file-btn">Choose File</label>
+                    <span id="pdfFileName" class="file-name"> No file chosen</span>
+                    <br />
+                    <span id="fileMessage" style="display:none; color:#D22E2E; font-weight:600;">
+                        Choose PDF document to redact
+                    </span>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="x">X</label>
+                        <input type="number" class="e-input" id="x" name="x" value="0" />
+                    </div>
+                    <div class="field">
+                        <label for="y">Y</label>
+                        <input type="number" class="e-input" id="y" name="y" value="0" />
+                    </div>
+                    <div class="field">
+                        <label for="width">Width</label>
+                        <input type="number" class="e-input" id="width" name="width" value="200" />
+                    </div>
+                    <div class="field">
+                        <label for="height">Height</label>
+                        <input type="number" class="e-input" id="height" name="height" value="100" />
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="e-btn" onclick="redactPdfFromUpload()"
+                            style="width: 150px; text-transform:capitalize">
+                        Redact PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@section ActionDescription{
+    <div id="action-description">
+    <p>This sample demonstrates redact a text from the PDF document. Redaction is a process of permanently removing sensitive or unwanted information from the PDF document.</p>
+    </div>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates the Redaction in JavaScript PDF Library. Explore here for more details."/>
+}
+@section Description{
+    <div id="description">
+    <p>It is also possible to redact shapes and images. More information about the redaction can be found in this
+        documentation <a
+        href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/redaction" style="text-decoration: none;">section</a>.</p>
+    </div>
+}
+@section Title{
+    <title>JavaScript PDF Library - Redaction Example - Syncfusion Demos </title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Redaction Example in JavaScript PDF Library</h1>
+}

@@ -1,0 +1,141 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.ExcelToJSON
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("exceltojson", "excel", FormMethod.Post);
+            {
+                <div class="Common">
+                    <div class="tablediv">
+                        <div class="rowdiv">
+                            <p style="font-weight:normal">
+                                Click the "Input Template" button to view the input Excel document. Please note that the Microsoft Excel viewer  or Microsoft Excel is required to view the Excel document.
+                            </p>
+                            <p style="font-weight:normal">
+                                Click the "Convert to JSON" button to view the converted JSON file.
+                            </p>
+                        </div>
+                        <br />
+                        <div class="rowdiv">
+                            <div class="celldiv" style="display: flex; align-items: center; gap: 20px;">
+                                <label style="font-weight:normal">
+                                    Convert
+                                </label>
+                                <select name="ConvertOptions" id="convertOption" style="width:120px;position:relative;" class="e-dropdown-popup">
+                                    <option>Workbook</option>
+                                    <option>Worksheet</option>
+                                    <option>Range</option>
+                                </select>
+                                <div style="align-items:center">
+                                <input type="checkbox" id="checkBoxAsSchema" name="checkBox" checked="checked" value="Schema" />
+                                <label for="checkBoxAsSchema" style="font-weight:normal">
+                                    As Schema
+                                </label>
+                                </div>
+                                
+                            </div>
+                            <br />
+                        </div>
+                        <div class="rowdiv">
+                            <div class="celldiv">
+                                <input id="inputTemplate" class="e-btn" type="submit" name="button" value="Input Template" style="width:150px;text-transform:capitalize" />
+                                &nbsp;&nbsp;&nbsp;
+                                <input id="convertToJSON" class="e-btn" type="submit" name="button" value="Convert to JSON" style="text-transform:capitalize" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+
+@section ActionDescription {
+    This sample demonstrates the conversion of Excel documents to JSON file using Essential XlsIO.
+}
+
+@section Meta {
+    <meta name="description" content="Try Syncfusion’s Excel to JSON demo. Convert workbooks, worksheets, or ranges to JSON with optional schema support while preserving data structure and formatting." />
+}
+@section Description {
+    <p>
+        Essential XlsIO supports to convert Excel data to JSON files by simply saving the workbook using the <i>SaveAsJson</i> method.
+    </p>
+    <br />
+    <b>Features:</b>
+    <br />
+    <br />
+    <ul>
+        <li>Save as a simple JSON file or a JSON file with XML schema</li>
+        <li>Save a workbook to JSON</li>
+        <li>Save a worksheet to JSON</li>
+        <li>Save a range to JSON</li>
+        <li>Save as a stream with the above features</li>
+    </ul>
+}
+@section Title {
+    <title>Convert Excel to JSON Demo | Syncfusion</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Convert Excel to JSON</h1>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Excel to JSON"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Try Syncfusion’s Excel to JSON demo. Convert workbooks, worksheets, or ranges to JSON with optional schema support."",
+        ""url"": ""https://document.syncfusion.com/demos/excel/exceltojson"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Excel to JSON – Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/exceltojson"",
+        ""description"": ""Try Syncfusion’s Excel to JSON demo. Convert workbooks, worksheets, or ranges to JSON with optional schema support."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Excel To JSON"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/exceltojson""
+            }
+        ]
+    }")
+    </script>
+}

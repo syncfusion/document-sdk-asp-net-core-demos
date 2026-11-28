@@ -1,0 +1,114 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.CreateSmartArt
+
+@using Syncfusion.EJ2
+@{var Title = "    Essential DocIO (Word) : Create SmartArt : Syncfusion";}
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("createsmartart", "word", FormMethod.Post);
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated Word document. Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document.
+                    <div style="margin-top: 10px">
+                        <div style="margin-top: 10px">
+                            Choose SmartArt Type:
+                            <select id="SmartArtType" name="SmartArtType" class="e-dropdown-popup">
+                                <option value="0">List</option>
+                                <option value="1">Process</option>
+                                <option value="2">Cycle</option>
+                                <option value="3">Hierarchy</option>
+                                <option value="4">Relationship</option>
+                                <option value="5">Matrix</option>
+                                <option value="6">Pyramid</option>
+                                <option value="7">Picture</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px">
+						<input id="createbtn" name="Button" class="e-btn" type="submit" value="Generate Document" style="text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to create a Word document with SmartArt graphics using the <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO).
+    </div>
+}
+@section Description{
+    <div>
+        The <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO) supports creating SmartArt graphics from scratch and inserting them into Word documents (DOCX, DOTX, DOCM, and DOTM).
+        <ul>
+            <li>
+                Create 134 default SmartArt graphics equivalent to those in Microsoft Word.
+            </li>
+            <li>
+                Insert SmartArt as 'in line with text' or 'position relative to the page' in a Word document.
+            </li>
+            <li>
+                Add, modify, and remove SmartArt nodes.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about SmartArt can be found in this
+        <a href="https://help.syncfusion.com/document-processing/word/word-library/net/working-with-smartarts" aria-label="Documentation">Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core Word Library demo to create and customize SmartArt diagrams. Build process flows, organizational charts with professional visual elements."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Create SmartArt"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Create SmartArt demo to create and customize SmartArt diagrams in DOCX files. Build professional visual elements."",
+    ""url"": ""https://document.syncfusion.com/demos/word/createsmartart"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Create SmartArt – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/createsmartart"",
+    ""description"": ""Demo page showcasing how to create Word documents with SmartArt graphics, visual flowcharts, and organizational diagrams using Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""Word"",""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Create SmartArt"",""item"": ""https://document.syncfusion.com/demos/word/createsmartart""}
+    ]
+}")
+</script>
+}
+@section Title{
+                    <title>ASP.NET Core Word Library - Create SmartArt Graphics Demo | Syncfusion</title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Create SmartArt Graphics Example</h1>
+                }

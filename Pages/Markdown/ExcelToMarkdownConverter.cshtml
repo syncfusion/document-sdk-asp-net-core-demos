@@ -1,0 +1,80 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Markdown.ExcelToMarkdownConverter
+
+@using Syncfusion.EJ2
+@{
+    var Title = "Essential Markdown : Export, Excel to Markdown, Conversion : Syncfusion";
+}
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("exceltomarkdownconverter", "markdown", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                 <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the Markdown document generated using the .NET Excel (XlsIO) and .NET Markdown libraries. Please note that a text editor or Markdown Viewer is required to view the Markdown document.
+                    <div style="margin-top: 10px">
+                        <div>
+                            <input type="button" value="Choose File"  class="e-btn"  onclick="openPage()">
+                            <input type="text" id="fileNameBox" value="ExcelToMarkdownTemplate.xlsx" class ="e-input" readonly="readonly" style="border:none;width:300px;" />
+                            <input type="file" name="file" id="fileUpload" accept=".xlsx,.xls,.xlsm,.xltm,.xltx,.tsv,.xml" style="display:block;visibility:hidden;width:0;height:0;">
+                            <br />
+                        </div>
+                        <div style="margin-top: 8px">
+                            <input class="e-btn" type="submit" value="Convert to Markdown" name="button" style="text-transform:capitalize" />
+                            <br />
+                            <div class="text-danger">
+                                @ViewData["Message"]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+    <script>
+        function openPage() {
+            document.getElementById('fileUpload').click();
+            document.getElementById('fileUpload').addEventListener('change', readFile, false);
+        }
+        function readFile(evt) {
+            var upoadedFiles = evt.target.files;
+
+            filename = upoadedFiles[0].name;
+            document.getElementById('fileNameBox').value = filename;
+        }
+    </script>
+}
+@section ActionDescription {
+    This sample demonstrates how to convert Excel documents to Markdown documents using .NET Excel (XlsIO) and .NET Markdown libraries.
+}
+@section Description {
+    <div>
+        The .NET Excel (XlsIO) library provides support to convert Excel documents to Markdown format.
+        <ul>
+            <li>
+                You can convert existing Excel documents or those created using the .NET Excel (XlsIO) library to Markdown.
+            </li>
+            <li>
+                Supports conversion of Excel documents to Markdown format, including text, numbers, formulas, and number formatting.
+            </li>
+            <li>
+                Supports rendering charts and shapes as fallback images during the conversion of Excel documents to Markdown format.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about Excel to Markdown conversion can be found in this
+        <a href="https://help.syncfusion.com/document-processing/excel/conversions/excel-to-markdown/overview" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta {
+    <meta name="description" content="This example demonstrates the conversion of Excel To Markdown in ASP.NET Core Excel (XlsIO) and Markdown libraries. Explore here for more details." />
+}
+@section Title {
+    <title>ASP.NET Core Markdown library - Excel To Markdown Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Excel To Markdown conversion in ASP.NET Core Markdown Library</h1>
+}

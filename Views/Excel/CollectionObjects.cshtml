@@ -1,0 +1,90 @@
+@using Syncfusion.EJ2
+
+@section ActionDescription{
+    This sample demonstrates how to use Collection  Objects in spreadsheets using XlsIO.
+}
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Collection Objects in ASP.NET Core Excel (XlsIO) library. Explore here for more details."/>
+                }
+@section Description{
+    Essential XlsIO allows you to import/export data from/to Collection Objects. Collection object usually holds a set of instance variables or properties, also known as attributes.
+    <br />
+    <br />This sample demonstrates the usage of Collection  objects using Essential XlsIO.
+    <br />
+}
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("collectionobjects", "excel", FormMethod.Post, new { id = "collectionObjectsForm", @onsubmit = "return appendHashToAction(this);" });
+        { 
+        <div class="rowdiv">
+            <p style="font-weight:normal">
+                Click the "Import From Excel" button to import data from nested class into the ListView. 
+            </p>
+			<p style="font-weight:normal">
+                Click the "Export To Excel" button to view the Excel document created by exporting the nested class data from the ListView using Essential XlsIO. 
+                Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+            </p>
+
+            <ejs-grid id="Export" allowPaging="true" dataSource="@(ViewData["DataSource"])" width="550" height="250">
+                <e-grid-columns>
+                    <e-grid-column field="ID" headerText="ID" visible ="false" isPrimaryKey="true" textAlign="Left" width="40"></e-grid-column>
+                    <e-grid-column field="BrandName" headerText="Brand" textAlign="Left" width="70"></e-grid-column>
+                    <e-grid-column field="VehicleType.VehicleName" headerText="Vehicle Type" textAlign="Left" width="70"></e-grid-column>
+                    <e-grid-column field="VehicleType.Model.ModelName" headerText="Model" textAlign="Left" width="70"></e-grid-column>
+                </e-grid-columns>
+            </ejs-grid>
+
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <div>
+						Save As :
+						<input type="radio" id="XLS" name="SaveOption" value="Xls" />
+						<label for="XLS" style="font-weight:normal">XLS</label>
+						&nbsp;
+						<input type="radio" id="XLSX" name="SaveOption" value="Xlsx" checked="checked" />
+						<label for="XLSX" style="font-weight:normal">XLSX</label>
+					</div>
+                  </div>
+                <br />
+                <div class="celldiv">
+                    <input id="input"  class="e-btn" type="submit" name="button" value="Input Template" style="width:162px; text-transform:capitalize" />
+                    <input id="import"  class="e-btn" type="submit" name="button" value="Import From Excel" style="width:162px; text-transform:capitalize" />
+                    <input id="export"  class="e-btn" @ViewData["exportButtonState"] type="submit" name="button" value="Export To Excel" style="width:162px; text-transform:capitalize" />
+                </div>
+            </div>
+
+        </div>
+        <script type="text/javascript">
+
+            function EnableExport() {
+                document.getElementById('export').prop("disabled", false);
+
+            }
+        </script>
+        Html.EndForm();
+        }
+        }
+    </div>
+
+    <script>
+        function appendHashToAction(form) {
+            try {
+                if (window && window.location && window.location.hash) {
+                    var hash = window.location.hash;
+                    if (form.action.indexOf(hash) === -1) {
+                        form.action = form.action + hash;
+                    }
+                }
+            }
+            catch (e) {
+            }
+            return true;
+        }
+    </script>
+}
+@section Title{
+                    <title>ASP.NET Core Excel (XlsIO) library - Collection Objects Example - Syncfusion Demos </title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Collection Objects in ASP.NET Core Excel (XlsIO) Library</h1>
+                }

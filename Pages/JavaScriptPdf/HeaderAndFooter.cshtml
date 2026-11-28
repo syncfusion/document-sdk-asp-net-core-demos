@@ -1,0 +1,375 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.HeaderAndFooter
+
+@using Syncfusion.EJ2
+
+@{ ViewData["Title"] = "JavaScript PDF Library : Header and Footer : Syncfusion"; }
+@{ var Title = "JavaScript PDF Library : Header and Footer : Syncfusion"; }
+
+<script type="text/javascript">
+    // --- Configuration Constants ---
+    // URLs for resources from Syncfusion CDN
+    const LOGO_URL = 'https://cdn.syncfusion.com/content/pdf-resources/logo.png';
+    const TEXT_CONTENT_URLS = {
+        essential_studio: 'https://document.syncfusion.com/content/pdf-resources/Essential-studio.txt',
+        essential_pdf: 'https://document.syncfusion.com/content/pdf-resources/Essential-PDF.txt',
+        essential_docio: 'https://document.syncfusion.com/content/pdf-resources/Essential-DocIO.txt',
+        essential_xlsio: 'https://document.syncfusion.com/content/pdf-resources/Essential-XlsIO.txt'
+    };
+    const IMAGE_CONTENT_URLS = {
+        pdf: 'https://document.syncfusion.com/content/pdf-resources/Essen-PDF.jpg',
+        docio: 'https://document.syncfusion.com/content/pdf-resources/Essen-DocIO.jpg',
+        xlsio: 'https://document.syncfusion.com/content/pdf-resources/Essen-XlsIO.jpg'
+    };
+
+    // --- Initialization ---
+    // Wire up event handlers on document ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeEventHandlers);
+    } else {
+        initializeEventHandlers();
+    }
+
+    function initializeEventHandlers() {
+        // Wire up button click handler for creating headers and footers
+        const successBtn = document.getElementById('successbtn');
+        if (successBtn) {
+            successBtn.onclick = createHeadersAndFooters;
+        }
+    }
+
+    // --- Helper Function: Get Client Bounds of Page ---
+    // Retrieves the actual bounds (dimensions) of a PDF page
+    function getClientBounds(page) {
+        const result = page._getActualBounds(page._pageSettings);
+        return {
+            x: result[0],
+            y: result[1],
+            width: result[2],
+            height: result[3]
+        };
+    }
+
+    // --- Helper Function: Fetch Image as Uint8Array ---
+    // Fetches image data from URL with no-cache header and returns as Uint8Array
+    async function fetchImageAsUint8Array(url) {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) {
+            throw new Error(`Failed to fetch image from ${url}: ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        return new Uint8Array(arrayBuffer);
+    }
+
+    // --- Helper Function: Fetch Text Content ---
+    // Fetches text content from URL with no-cache header and returns as string
+    async function fetchTextContent(filePath) {
+        try {
+            const response = await fetch(filePath, { cache: 'no-cache' });
+            if (response.ok) {
+                return await response.text();
+            }
+        } catch (error) {
+            console.warn(`Could not load text from ${filePath}:`, error);
+        }
+        return '';
+    }
+
+    // --- Main Create Headers and Footers Function ---
+    // Creates a PDF document with headers, footers, images, text, and composite fields
+    async function createHeadersAndFooters() {
+        try {
+            // --- Create PDF Document ---
+            // Initialize new PDF document and add first page
+            const doc = new ej.pdf.PdfDocument();
+            const page = doc.addPage();
+            const pageWidth = getClientBounds(page).width;
+
+            // --- Set Document Metadata ---
+            // Add document information such as title, author, subject, etc.
+            doc.setDocumentInformation({
+                title: 'Essential PDF Sample',
+                author: 'Syncfusion',
+                subject: 'Document information DEMO',
+                keywords: 'PDF,ej2',
+                creator: 'Essential PDF',
+                producer: 'Syncfusion PDF',
+                language: 'en-us'
+            });
+
+            // --- Create Header Template ---
+            // Define header with logo, title, description, and decorative lines
+            const header = new ej.pdf.PdfPageTemplateElement({ width: pageWidth, height: 50 });
+            const titleFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 16, ej.pdf.PdfFontStyle.bold);
+            const descFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 6, ej.pdf.PdfFontStyle.bold);
+
+            // --- Create String Formats ---
+            // Define text alignment for header and content
+            const center = new ej.pdf.PdfStringFormat();
+            center.alignment = ej.pdf.PdfTextAlignment.center;
+            center.lineAlignment = ej.pdf.PdfVerticalAlignment.middle;
+            const left = new ej.pdf.PdfStringFormat();
+            left.alignment = ej.pdf.PdfTextAlignment.left;
+            left.lineAlignment = ej.pdf.PdfVerticalAlignment.bottom;
+
+            // --- Draw Header Content ---
+            // Add logo image to header right side
+            header.graphics.drawImage(
+                new ej.pdf.PdfBitmap(await fetchImageAsUint8Array(LOGO_URL)),
+                { x: pageWidth - 130, y: 5, width: 110, height: 35 }
+            );
+
+            // Add main title text
+            header.graphics.drawString(
+                'Syncfusion Essential PDF',
+                titleFont,
+                { x: 0, y: 0, width: pageWidth, height: 50 },
+                new ej.pdf.PdfBrush({ r: 44, g: 71, b: 120 }),
+                center
+            );
+
+            // Add description text
+            header.graphics.drawString(
+                'Header and Footer Demo',
+                descFont,
+                { x: 0, y: 0, width: pageWidth, height: 42 },
+                new ej.pdf.PdfBrush({ r: 128, g: 128, b: 128 }),
+                left
+            );
+
+            // Draw decorative lines
+            header.graphics.drawLine(new ej.pdf.PdfPen({ r: 0, g: 0, b: 139 }, 0.7), { x: 0, y: 0 }, { x: pageWidth, y: 0 });
+            header.graphics.drawLine(new ej.pdf.PdfPen({ r: 0, g: 0, b: 139 }, 2), { x: 0, y: 3 }, { x: pageWidth + 3, y: 3 });
+            header.graphics.drawLine(new ej.pdf.PdfPen({ r: 0, g: 0, b: 139 }, 2), { x: 0, y: 47 }, { x: pageWidth, y: 47 });
+            header.graphics.drawLine(new ej.pdf.PdfPen({ r: 0, g: 0, b: 139 }, 2), { x: 0, y: 50 }, { x: pageWidth, y: 50 });
+
+            // Set header template for all pages
+            doc.template.top = { template: header };
+
+            // --- Create Footer Template ---
+            // Define footer with copyright text and page number fields
+            const fFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 6, ej.pdf.PdfFontStyle.bold);
+            const centerF = new ej.pdf.PdfStringFormat();
+            centerF.alignment = ej.pdf.PdfTextAlignment.center;
+            centerF.lineAlignment = ej.pdf.PdfVerticalAlignment.middle;
+
+            const footer = new ej.pdf.PdfPageTemplateElement({ width: pageWidth, height: 50 });
+
+            // Draw copyright text in footer
+            footer.graphics.drawString(
+                '@@Copyright 2015',
+                fFont,
+                { x: 0, y: 18, width: pageWidth, height: 20 },
+                new ej.pdf.PdfBrush({ r: 128, g: 128, b: 128 }),
+                centerF
+            );
+
+            // Create page number field
+            const pageNumber = new ej.pdf.PdfPageNumberField({ font: fFont });
+
+            // Create page count field
+            const pageCount = new ej.pdf.PdfPageCountField({ font: fFont });
+
+            // Create composite field showing "Page X of Y"
+            const composite = new ej.pdf.PdfCompositeField({
+                font: fFont,
+                brush: new ej.pdf.PdfBrush({ r: 128, g: 128, b: 128 }),
+                pattern: 'Page {0} of {1}',
+                automaticFields: [pageNumber, pageCount]
+            });
+
+            // Set footer template for all pages
+            doc.template.bottom = { template: footer };
+
+            // --- Calculate Layout Parameters ---
+            // Determine content area dimensions and column layout
+            const actual = page._getActualBounds(page._pageSettings);
+            const contentHeight = actual[3];
+            const gap = 20;
+            const columnWidth = (pageWidth - gap) / 2;
+
+            // --- Create Text Format ---
+            // Define text formatting for justified alignment
+            const textFormat = new ej.pdf.PdfStringFormat();
+            textFormat.alignment = ej.pdf.PdfTextAlignment.justify;
+
+            // --- Initialize Column Tracking ---
+            // Track current position in two-column layout
+            let x = 0;
+            let y = 20;
+
+            // --- Helper Function: Switch Column ---
+            // Moves to second column when content fills first column
+            const switchColumn = () => {
+                if (x === 0) {
+                    x = columnWidth + gap;
+                    y = 20;
+                }
+            };
+
+            // --- Define Fonts ---
+            // Font for regular text and headings
+            const font = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 11.5);
+            const headingFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.courier, 14, ej.pdf.PdfFontStyle.bold);
+
+            // --- Helper Function: Ensure Space ---
+            // Checks if enough space exists in current column, switches if needed
+            const ensureSpace = (height) => {
+                if (y + height > contentHeight) {
+                    switchColumn();
+                }
+            };
+
+            // --- Load Initial Content ---
+            // Fetch and draw main introductory text
+            const leftText = await fetchTextContent(TEXT_CONTENT_URLS.essential_studio);
+
+            // --- Create Layout Format ---
+            // Define layout behavior for text elements
+            const layout = new ej.pdf.PdfLayoutFormat();
+            layout.break = ej.pdf.PdfLayoutBreakType.fitPage;
+            layout.layout = ej.pdf.PdfLayoutType.onePage;
+
+            // Draw initial text element
+            const resStart = page.drawTextElement(
+                {
+                    text: leftText,
+                    font,
+                    brush: new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 }),
+                    stringFormat: textFormat,
+                    layoutFormat: layout
+                },
+                { x, y, width: columnWidth, height: contentHeight }
+            );
+            y = resStart.bounds.y + resStart.bounds.height + 10;
+            if (y >= contentHeight) switchColumn();
+
+            // --- Helper Function: Draw Section ---
+            // Draws a section with title, text content, and image
+            const drawSection = async (title, textFile, imageFile) => {
+                const titleH = 20;
+                const imgH = 100;
+                const spacing = 10;
+
+                // Ensure space for section title
+                ensureSpace(titleH);
+
+                // Draw section title
+                page.graphics.drawString(
+                    title,
+                    headingFont,
+                    { x, y, width: columnWidth, height: titleH },
+                    new ej.pdf.PdfBrush({ r: 0, g: 0, b: 139 })
+                );
+                y += titleH + spacing;
+
+                // Load and draw section text
+                const txt = await fetchTextContent(textFile);
+                if (txt) {
+                    const res = page.drawTextElement(
+                        {
+                            text: txt,
+                            font,
+                            brush: new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 }),
+                            stringFormat: textFormat,
+                            layoutFormat: layout
+                        },
+                        { x, y, width: columnWidth, height: contentHeight - y }
+                    );
+                    y = res.bounds.y + res.bounds.height + spacing;
+                }
+
+                // Ensure space for section image
+                ensureSpace(imgH);
+
+                // Load and draw section image
+                try {
+                    const imageBytes = await fetchImageAsUint8Array(imageFile);
+                    page.graphics.drawImage(
+                        new ej.pdf.PdfBitmap(imageBytes),
+                        { x, y, width: 180, height: imgH }
+                    );
+                } catch (error) {
+                    console.warn(`Could not load image from ${imageFile}:`, error);
+                }
+                y += imgH + spacing;
+            };
+
+            // --- Draw All Content Sections ---
+            // Add three sections with titles, text, and images
+            await drawSection('Essential PDF', TEXT_CONTENT_URLS.essential_pdf, IMAGE_CONTENT_URLS.pdf);
+            await drawSection('Essential DocIO', TEXT_CONTENT_URLS.essential_docio, IMAGE_CONTENT_URLS.docio);
+            await drawSection('Essential XlsIO', TEXT_CONTENT_URLS.essential_xlsio, IMAGE_CONTENT_URLS.xlsio);
+
+            // --- Draw Composite Field on Footer ---
+            // Add page number field to footer
+            composite.draw(
+                footer.graphics,
+                { x: pageWidth - 100, y: 20 }
+            );
+
+            // --- Save PDF Document ---
+            // Save the document with headers, footers, and all content
+            doc.save('HeadersAndFooters.pdf');
+        } catch (error) {
+            console.error('Error creating headers and footers:', error);
+            alert(`Error: ${error instanceof Error ? error.message : 'Failed to create PDF with headers and footers'}`);
+        }
+    }
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <!-- --- Introduction Text --- -->
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <!-- --- Create Headers and Footers Button --- -->
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <input id="successbtn" type="button" class="e-btn" value="Create Headers and Footers"
+                                    style="width: 260px; text-transform:capitalize" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.</p>
+    </div>
+}
+
+@section Meta{
+    <meta name="description" content="This example demonstrates the Headers and Footers feature in JavaScript PDF Library. Explore here for more details." />
+}
+
+@section Description{
+    <div id="description">
+        <p>
+            JavaScript PDF Library also supports composite fields for adding page number, total pages and more.
+            More information about the header and footer can be found in this documentation
+            <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/header-footer">section</a>.
+        </p>
+    </div>
+}
+
+@section Title{
+    <title>JavaScript PDF Library - Header and Footer Example - Syncfusion Demos</title>
+}
+
+@section Header{
+    <h1 class='sb-sample-text'>Header and Footer Example in JavaScript PDF Library</h1>
+}

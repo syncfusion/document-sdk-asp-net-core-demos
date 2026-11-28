@@ -1,0 +1,185 @@
+@using Syncfusion.EJ2
+
+@section ActionDescription{
+    This sample demonstrates exporting data from Excel to a data table, and import data from the data table to the Grid.
+}
+@section Meta{
+                    <meta name="description" content="Try Syncfusion’s Excel Import and Export demo. Import Excel files into DataTables and export DataTables to Excel with accurate data formatting and structure."/>
+                }
+@section Description{
+    The ImportDataTable and ExportDataTable methods makes it easier to work with ADO.NET data tables. It just takes one line of code to import data from data table to a Spreadsheet or export data from Spreadsheet to a data table.
+    <br />
+    <br />Features :
+    <br />
+    <ul>
+        <li>Usage of helper methods to work with ADO.NET</li>
+        <li>Import data from Spreadsheet to a data table</li>
+        <li>Export data from data table to Spreadsheet</li>
+        <li>Apply row and column styles</li>
+        <li>Export data from Spreadsheet to a data table by skipping specific rows, replacing cell values in the data table, and stop exporting</li>
+    </ul>
+    <br />
+}
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("importexportdatatable", "excel", FormMethod.Post, new { id = "importExportDataTableForm", @onsubmit = "return appendHashToAction(this);" });
+        { 
+            <div class="rowdiv" style="float:left; width: 100%;">
+                <p style="font-weight:normal">
+                    Click the "Input Template" button to view the input Excel document.
+                </p>
+                <p style="font-weight:normal">
+                    Click the "Import from Excel" button to import data from Excel and view the data in the grid. Here, the data will be exported to a data table with customized options and imported to the grid.
+                </p>
+                <p style="font-weight:normal">
+                    Click the "Export to Excel" button to create a new Microsoft Excel document and export the data from the grid to an Excel workbook.
+                </p>
+                <p style="font-weight:normal">
+                    Note: You need to have a MS Excel Viewer installed in order to view the generated Excel file.
+                </p>
+
+                <ejs-grid id="Export" allowPaging="true" dataSource="@(ViewData["dataSource"])" width="850" height="250">
+                    <e-grid-columns>
+                        <e-grid-column field="CustomerID" headerText="Customer ID" textAlign="Left" width="60"></e-grid-column>
+                        <e-grid-column field="CompanyName" headerText="Company Name" textAlign="Left" width="80"></e-grid-column>
+                        <e-grid-column field="ContactName" headerText="ContactName" textAlign="Left" width="70"></e-grid-column>
+                        <e-grid-column field="ContactTitle" headerText="ContactTitle" textAlign="Left" width="70"></e-grid-column>
+                        <e-grid-column field="Address" headerText="Address" textAlign="Left" width="100"></e-grid-column>
+                        <e-grid-column field="City" headerText="City" textAlign="Left" width="60"></e-grid-column>
+                    </e-grid-columns>
+                </ejs-grid>
+
+                <br />
+                <br />
+                <div class="celldiv">
+                    <div class="rowdiv" style="float:left; width: 40%;">
+                        <div>
+                            Import Options :
+                            <br /><br />
+                            <input type="radio" id="rdbtnNone" @ViewData["importOptionNone"] name="importOption" value="None" checked="checked" onchange="OptionChanged()" />
+                            <label for="rdbtnNone" style="font-weight:normal">None</label>
+                            <br />
+                            <input type="radio" id="rdbtnskip" @ViewData["importOptionSkip"] name="importOption" value="Skip" onchange="OptionChanged()" />
+                            <label for="rdbtnskip" style="font-weight:normal">Skip rows if "ContactTitle" is "Owner"</label>
+                            <br />
+                            <input type="radio" id="rdbtnreplace" @ViewData["importOptionReplace"] name="importOption" value="Replace" onchange="OptionChanged()" />
+                            <label for="rdbtnreplace" style="font-weight:normal;align-content:center">Replace "México D.F." to "Mexico"</label>
+                            <br />
+                            <input type="radio" id="rdbtnstop" @ViewData["importOptionStop"] name="importOption" value="Stop" onchange="OptionChanged()" />
+                            <label for="rdbtnstop" style="font-weight:normal">Stop importing if "CustomerID" is "BLONP"</label>
+                        </div>
+                    </div>
+                    <div style="float:left; width: 20%;">
+                        <div>
+                            Export As :
+                            <br /><br />
+                            <input type="radio" id="XLS" name="SaveOption" value="Xls" />
+                            <label for="XLS" style="font-weight:normal;vertical-align:central">XLS</label>
+                            <br />
+                            <input type="radio" id="XLSX" name="SaveOption" value="Xlsx" checked="checked" />
+                            <label for="XLSX" style="font-weight:normal">XLSX</label>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="rowdiv" style="float:left; width: 40%;">
+                        <br/>
+                            <input id="input" class="e-btn" type="submit" name="button" value="Input Template" style="width:162px; font-size:small; height:30px;text-transform:capitalize" /><br /><br />
+                            <input id="import" class="e-btn" type="submit" name="button" value="Import From Excel" style="width:162px; font-size:small; height:30px;text-transform:capitalize" /><br /><br />
+                            <input id="export" class="e-btn" @ViewData["exportButtonState"] type="submit" name="button" value="Export To Excel" style="width:162px; font-size:small; height:30px;text-transform:capitalize" />
+                            <br /><br />
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <script type="text/javascript">
+                function OptionChanged() {
+                    document.getElementById('export').setAttribute("disabled", "\disabled\"");
+                }
+            </script>
+        Html.EndForm();
+        }
+        }
+    </div>
+
+    <script>
+        function appendHashToAction(form) {
+            try {
+                if (window && window.location && window.location.hash) {
+                    var hash = window.location.hash;
+                    if (form.action.indexOf(hash) === -1) {
+                        form.action = form.action + hash;
+                    }
+                }
+            }
+            catch (e) {
+            }
+            return true;
+        }
+    </script>
+}
+@section Title{
+                    <title>Import & Export DataTable Demo | Syncfusion</title>
+                }
+@section Header{
+    <h1 class='sb-sample-text'>Import & Export DataTable</h1>
+
+    <script type="application/ld+json"> 
+    @Html.Raw(@"{ 
+        ""@context"": ""https://schema.org"", 
+        ""@type"": ""SoftwareApplication"", 
+        ""name"": ""Excel Import Export"", 
+        ""applicationCategory"": ""DeveloperApplication"", 
+        ""operatingSystem"": ""Any"", 
+        ""description"": ""Syncfusion’s Excel Import Export demo for importing Excel files into DataTables and exporting DataTables to Excel with preserved formatting."", 
+        ""url"": ""https://document.syncfusion.com/demos/excel/importexportdatatable"", 
+        ""publisher"": { 
+            ""@type"": ""Organization"", 
+            ""name"": ""Syncfusion"", 
+            ""url"": ""https://www.syncfusion.com"" 
+        } 
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Excel Import Export – DataTable Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/importexportdatatable"",
+        ""description"": ""Demo showcasing how to import Excel data into DataTables and export DataTables to Excel using Syncfusion Excel library."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Import Export DataTable"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/importexportdatatable""
+            }
+        ]
+    }")
+    </script>
+}

@@ -1,0 +1,109 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.DocumentSettings
+
+@using Syncfusion.EJ2
+@{ var Title = "Essential DocIO (Word) : Document Properties : Syncfusion"; }
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("documentsettings", "word", FormMethod.Post);
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated Word document. Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document.
+                    <div style="margin-top: 10px">
+                        <div>
+                            Save As :
+                            <input type="radio" id="rdButtonDoc" name="Group1" value="WordDoc" style="margin-left: 7px" />
+                            <label for="rdButtonDoc" style="font-size:13px;font-weight:normal;text-align:match-parent" data-toggle="tooltip" title="Saves the resultant document as Word Doc format">DOC</label>
+                            &nbsp;
+                            <input type="radio" id="rdButtonDocx" name="Group1" value="WordDocx" style="margin-left: 7px" checked="checked" />
+                            <label for="rdButtonDocx" style="font-size:13px;font-weight:normal;text-align:match-parent" data-toggle="tooltip" title="Saves the resultant document as Word Docx format">DOCX</label>
+                            &nbsp;
+                            <input type="radio" id="rdButtonWordML" name="Group1" value="WordML" style="margin-left: 7px" />
+                            <label for="rdButtonWordML" style="font-size:13px;font-weight:normal;text-align:match-parent" data-toggle="tooltip" title="Saves the resultant document as WordML format">WordML</label>
+                        </div>
+                    </div>
+                    <div style="margin-top: 8px">
+						<input id="createbtn" name="Button" class="e-btn" type="submit" value="Generate Document" style="text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to apply various document settings to the Word document using Essential DocIO.
+    </div>
+}
+@section Description{
+    <div>
+        Document settings includes page setup options, print settings, built-in and custom document properties, document variables. 
+        <ul>
+            <li>
+                Using DocIO, you can create Word documents with these settings.
+            </li>
+            <li>
+                You can also define or modify these settings in an existing Word document.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about the document properties can be found in this
+        <a href="https://help.syncfusion.com/file-formats/docio/working-with-word-document#working-with-word-document-properties" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core Word Library demo to modify compatibility and viewing options. Configure default settings in documents with flexible control features."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Document Settings"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Document Settings demo to modify compatibility and viewing options in DOCX files. Configure default settings with flexible control."",
+    ""url"": ""https://document.syncfusion.com/demos/word/documentsettings"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Document Settings – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/documentsettings"",
+    ""description"": ""Demo page showcasing how to apply, customize, configure, and manage document settings in Word documents using Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""Word"",""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Document Settings"",""item"": ""https://document.syncfusion.com/demos/word/documentsettings""}
+    ]
+}")
+</script>
+}
+@section Title{
+                    <title>ASP.NET Core Word Library - Word Document Settings Demo | Syncfusion</title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Word Document Settings Example</h1>
+                }

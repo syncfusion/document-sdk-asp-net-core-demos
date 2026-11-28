@@ -1,0 +1,399 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.DigitalSignature
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Digital Signature : Syncfusion"; }
+
+<script type="text/javascript">
+    function getSelectedRadio(name) {
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : null;
+    }
+    function formatUSDateTime(input, useUTC) {
+      var date = (input instanceof Date) ? input : new Date(input);
+      var timeZone = useUTC ? 'UTC' : undefined;
+      return date.toLocaleString('en-US', {
+        timeZone: timeZone,
+        month: 'numeric',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        second: 'numeric',
+        hour12: true
+      });
+    }
+    function setCryptographicStandard(cryptographic) {
+      if (cryptographic === 'CAdES') {
+        return ej.pdf.CryptographicStandard.cades;
+      } else {
+        return ej.pdf.CryptographicStandard.cms;
+      }
+    }
+    function setDigestAlgorithm(digestAlgorithm) {
+      switch (digestAlgorithm) {
+        case 'SHA1':      return ej.pdf.DigestAlgorithm.sha1;
+        case 'SHA384':    return ej.pdf.DigestAlgorithm.sha384;
+        case 'SHA512':    return ej.pdf.DigestAlgorithm.sha512;
+        case 'RIPEMD160': return ej.pdf.DigestAlgorithm.ripemd160;
+        default:          return ej.pdf.DigestAlgorithm.sha256;
+      }
+    }
+    function signPdf(pdfBytes, options) {
+      // Create an PDF document instance
+      var pdf = new ej.pdf.PdfDocument(pdfBytes);
+      // Get the first page of the document
+      var page = pdf.getPage(0);
+      // Create an rectange bounds to add signature
+      var bounds = options && options.bounds ? options.bounds : {};
+      var sigX = (typeof bounds.x === 'number') ? bounds.x : 20;
+      var sigY = (typeof bounds.y === 'number') ? bounds.y : 20;
+      var sigW = (typeof bounds.width === 'number') ? bounds.width : 200;
+      var sigH = (typeof bounds.height === 'number') ? bounds.height : 100;
+       // Create a signature form field
+      var signatureField = new ej.pdf.PdfSignatureField(page, (options.fieldName || 'Signature'), {
+        x: sigX, y: sigY, width: sigW, height: sigH
+      });
+      // Create signature options (cryptographic standard, digest, and metadata)
+      var sigOptions = {
+        cryptographicStandard: setCryptographicStandard(options.crypto || 'CMS'),
+        digestAlgorithm:       setDigestAlgorithm(options.digest || 'SHA256'),
+        contactInfo:           options.contact || '',
+        locationInfo:          options.location || '',
+        reason:                options.reason   || ''
+      };
+      if (options && options.author === true) {
+        sigOptions.certify = true;
+      }
+      // Create the signature using the PFX data, password, and options
+      var signature = ej.pdf.PdfSignature.create(options.pfxData, options.password, sigOptions);
+      // Set the signature on the form field
+      signatureField.setSignature(signature);
+      // Add the signature field to the document's form
+      pdf.form.add(signatureField);
+      if (options.logoBytes) {
+         // Get the signature field appearance and bounds to render image
+        var appearance = signatureField.getAppearance();
+        var logoData = (options.logoBytes instanceof Uint8Array) ? options.logoBytes : new Uint8Array(options.logoBytes);
+        var logoRect = options.logoRect || {};
+        var lx = (typeof logoRect.x === 'number') ? logoRect.x : 20;
+        var ly = (typeof logoRect.y === 'number') ? logoRect.y : 20;
+        var lw = (typeof logoRect.width === 'number') ? logoRect.width : 120;
+        var lh = (typeof logoRect.height === 'number') ? logoRect.height : 50;
+        // Draw image using signature field appearance
+        appearance.normal.graphics.drawImage(new ej.pdf.PdfBitmap(logoData), { x: lx, y: ly, width: lw, height: lh });
+      }
+      // Save and download PDF
+      pdf.save(options.outputName);
+      // Destroy the PDF document instance
+      pdf.destroy();
+    }
+    function createAndSignPdf() {
+      var crypto = getSelectedRadio('cryptoStandard');
+      var digest = getSelectedRadio('digestAlgo');
+      var sigType = getSelectedRadio('signatureType');
+      Promise.all([
+              readFromPdfResources('PDF_Succinctly.pdf'),
+            readFromPdfResources('PDF.pfx'),
+        readFromPdfResources('logo.png')
+      ])
+      .then(function (results) {
+            var pdfBytes = new Uint8Array(results[0]);
+            var pfxBytes  = new Uint8Array(results[1]);
+            var logoBytes  =  new Uint8Array(results[2]);
+            signPdf( pdfBytes, {
+          crypto: crypto,
+          digest: digest,
+          pfxData: (pfxBytes instanceof Uint8Array) ? pfxBytes : new Uint8Array(pfxBytes),
+          password: 'password123',
+          contact: 'johndoe@owned.us',
+          location: 'Honolulu, Hawaii',
+          reason: (sigType === 'Author') ? 'I am author of this document.' : 'Approved.',
+          logoBytes: logoBytes,
+          outputName: 'SignedPDF.pdf',
+          author: (sigType === 'Author')
+        });
+      })
+    }
+    function ensureNoteHost() {
+      var host = document.getElementById('noteMessage');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'noteMessage';
+        host.style.display = 'none';
+        host.style.color = '#b00020';
+        host.style.fontWeight = '600';
+        host.style.margin = '8px 0';
+        host.setAttribute('role', 'alert');
+        host.setAttribute('aria-live', 'assertive');
+        var controlSection = document.querySelector('.control-section') || document.body;
+        controlSection.insertBefore(host, controlSection.firstChild);
+      }
+      return host;
+    }
+    function showNote(msg) {
+      var noteEl = ensureNoteHost();
+      noteEl.textContent = msg;
+      noteEl.style.display = 'block';
+      try { noteEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    function hideNote() {
+      var noteEl = document.getElementById('noteMessage');
+      if (noteEl) noteEl.style.display = 'none';
+    }
+    function signExistingPdf() {
+      var crypto  = getSelectedRadio('cryptoStandard');
+      var digest  = getSelectedRadio('digestAlgo');
+      var sourceInput = document.getElementById('sourceFile');
+      var certInput   = document.getElementById('certFile');
+      var passwordEl = document.getElementById('certPassword');
+      var reasonEl   = document.getElementById('reason');
+      var contactEl  = document.getElementById('contact');
+      var locationEl = document.getElementById('location');
+      var password = (passwordEl && passwordEl.value || '').trim();
+      var reason   = (reasonEl   && reasonEl.value   || '').trim();
+      var contact  = (contactEl  && contactEl.value  || '').trim();
+      var location = (locationEl && locationEl.value || '').trim();
+      var hasSource = !!(sourceInput && sourceInput.files && sourceInput.files.length);
+      var hasCert   = !!(certInput   && certInput.files   && certInput.files.length);
+      var allOk = hasSource && hasCert && password && reason && contact && location;
+      if (!allOk) {
+        showNote('NOTE: Fill all fields and then create PDF');
+        return;
+      }
+      hideNote();
+      var sourceFile = sourceInput.files[0];
+      var certFile   = certInput.files[0];
+
+      Promise.all([
+        sourceFile.arrayBuffer(),
+        certFile.arrayBuffer(),
+        readFromPdfResources('logo.png')
+      ])
+      .then(function (results) {
+        var pdfBytes  = (results[0] instanceof Uint8Array) ? results[0] : new Uint8Array(results[0]);
+        var pfxBytes  = (results[1] instanceof Uint8Array) ? results[1] : new Uint8Array(results[1]);
+        var logoBytes = (results[2] instanceof Uint8Array) ? results[2] : new Uint8Array(results[2]);
+        signPdf(pdfBytes, {
+          crypto:    crypto,
+          digest:    digest,
+          pfxData:   pfxBytes,
+          password:  password,
+          contact:   contact,
+          location:  location,
+          reason:    reason,
+          logoBytes: logoBytes,
+          outputName: 'SignedPDF.pdf'
+        });
+      })
+      .catch(function (err) {
+        showNote((err && err.message) ? err.message : 'Error while signing existing PDF.');
+      });
+    }
+    // --- Wire up UI once DOM is ready ---
+    document.addEventListener('DOMContentLoaded', function () {
+      var fileUpload = document.getElementById('sourceFile');
+      if (fileUpload) {
+          fileUpload.addEventListener('change', function () {
+              var nameEl = document.getElementById('sourceFileName');
+              if (nameEl) {
+                  nameEl.textContent = (fileUpload.files && fileUpload.files[0] && fileUpload.files[0].name) ? fileUpload.files[0].name : '';
+              }
+          });
+      }
+      var fileUpload1 = document.getElementById('certFile');
+      if (fileUpload1) {
+          fileUpload1.addEventListener('change', function () {
+              var nameEl1 = document.getElementById('certFileName');
+              if (nameEl1) {
+                  nameEl1.textContent = (fileUpload1.files && fileUpload1.files[0] && fileUpload1.files[0].name) ? fileUpload1.files[0].name : '';
+              }
+          });
+      }
+      try {
+        if (window.ej && ej.inputs && ej.inputs.TextBox) {
+          // Password (no clear button, password type)
+          new ej.inputs.TextBox({
+            cssClass: 'e-filled',
+            placeholder: 'Password',
+            type: 'password',
+            width: '300px',
+            showClearButton: false
+          }, '#certPassword');
+          // Reason
+          new ej.inputs.TextBox({
+            cssClass: 'e-filled',
+            placeholder: 'Reason',
+            width: '300px',
+            showClearButton: true
+          }, '#reason');
+          // Contact
+          new ej.inputs.TextBox({
+            cssClass: 'e-filled',
+            placeholder: 'Contact',
+            width: '300px',
+            showClearButton: true
+          }, '#contact');
+          // Location
+          new ej.inputs.TextBox({
+            cssClass: 'e-filled',
+            placeholder: 'Location',
+            width: '300px',
+            showClearButton: true
+          }, '#location');
+        }
+        // Optional: upgrade buttons if EJ2 Buttons is available
+        if (window.ej && ej.buttons && ej.buttons.Button) {
+          try { new ej.buttons.Button({}, '#createSignBtn'); } catch (e) {}
+          try { new ej.buttons.Button({}, '#signExistingBtn'); } catch (e) {}
+        }
+      } catch (e) {
+        // Swallow init errors to avoid breaking the page if EJ2 loads later
+        // or if any element is missing.
+      }
+    });
+     
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="card">
+                <div class="card-title">Signature Settings</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <label class="form-label">Cryptographic Standard:</label>
+                        <div class="form-group">
+                            <label><input type="radio" name="cryptoStandard" value="CMS" checked> CMS</label>
+                            <label><input type="radio" name="cryptoStandard" value="CAdES"> CAdES</label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Digest Algorithm:</label>
+                        <div class="form-group">
+                            <label><input type="radio" name="digestAlgo" value="SHA1"> SHA1</label>
+                            <label><input type="radio" name="digestAlgo" value="SHA256" checked> SHA256</label>
+                            <label><input type="radio" name="digestAlgo" value="SHA384"> SHA384</label>
+                            <label><input type="radio" name="digestAlgo" value="SHA512"> SHA512</label>
+                            <label><input type="radio" name="digestAlgo" value="RIPEMD160"> RIPEMD160</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Sign new PDF document</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <label class="form-label">Signature Type:</label>
+                        <div class="form-group">
+                            <label><input type="radio" name="signatureType" value="Standard" checked> Standard</label>
+                            <label><input type="radio" name="signatureType" value="Author"> Author</label>
+                        </div>
+                    </div>
+                    <button id="createSignBtn" class="e-btn" onclick="createAndSignPdf()" style="width: 200px; text-transform:capitalize">Create and Sign PDF</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">Sign existing PDF document</div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <label class="form-label" for="sourceFile">Source</label>
+                        <input id="sourceFile" class="file-input" type="file" accept=".pdf">
+                        <label for="sourceFile" class="e-btn file-btn">Choose File</label>
+                        <span id="sourceFileName" class="file-name">No file chosen</span>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="certFile">Certificate</label>
+                        <input id="certFile" class="file-input" type="file" accept=".pfx,.p12">
+                        <label for="certFile" class="e-btn file-btn">Choose File</label>
+                        <span id="certFileName" class="file-name">No file chosen</span>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="certPassword">Password</label>
+                        <input type="password" id="certPassword" placeholder="Password" />
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="reason">Reason</label>
+                        <input type="text" id="reason" placeholder="Reason" />
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="contact">Contact</label>
+                        <input type="text" id="contact" placeholder="Contact" />
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label" for="location">Location</label>
+                        <input type="text" id="location" placeholder="Location" />
+                    </div>
+                    <button id="signExistingBtn" class="e-btn" onclick="signExistingPdf()" style="width: 150px; text-transform:capitalize">Sign PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+     .control-section { padding: 12px;}
+     .row { display: flex; align-items: center; margin: 10px 0;}
+     .control-section .file-input {position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+     .card {border: 1px solid var(--e-border-color, #ddd); border-radius: 4px; margin-bottom: 16px; background: transparent;}
+     .card-title {font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--e-border-color, #eee); background: transparent;}
+     .form-label {min-width: 200px; color: inherit;}
+     .file-name {color: var(--e-secondary-text-color, inherit);}
+     .card-body {padding: 12px;}
+     .form-row {display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap;}
+     .form-group label {margin-right: 16px;}
+     input[type="text"],
+    input[type="password"],
+    input[type="file"] {
+        width: 300px;
+        max-width: 100%; 
+    }
+    .form-row .e-control.e-textbox,
+    .form-row .e-control.e-filled {
+        width: 300px !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+        height: 36px !important;
+        padding: 6px 10px !important;
+        font-size: 14px !important;
+        line-height: normal !important;
+        border-radius: 4px !important;
+    }
+    .form-row .e-control.e-textbox .e-input,
+    .form-row .e-control.e-filled .e-input {
+        width: 100% !important;
+        box-sizing: border-box;
+        height: 100% !important;
+        padding: 0 8px !important;
+    }
+    .form-row input[type="text"],
+    .form-row input[type="password"] {
+        background: transparent;
+        color: inherit;
+        border: 1px solid var(--e-border-color, #ccc);
+    }
+    .e-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+@section ActionDescription{
+    <p>
+        This sample demonstrates how to digitally sign the PDF document with the PFX certificate file. It is possible to digitally sign with X509 certificates such as .pfx files with private keys.
+    </p>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates the Digital Signature in JavaScript PDF Library. Explore here for more details." />
+}
+@section Description{
+    <p>
+       More information about the digital signature can be found in this documentation <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/digitalsignature" style="text-decoration: none;">section.</a>
+    </P>
+}
+@section Title{
+    <title>JavaScript PDF Library - Digital Signature Example - Syncfusion Demos </title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Digital Signature Example in JavaScript PDF Library</h1>
+}

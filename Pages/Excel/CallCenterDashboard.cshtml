@@ -1,0 +1,117 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.CallCenterDashboard
+@section ActionDescription {
+    This sample demonstrates how to use CallCenterDashboard in spreadsheets using XlsIO.
+}
+
+@section Meta {
+    <meta name="description" content="Try Syncfusion’s Call Center Dashboard demo. Assess performance across call centers, agents, and departments using XlsIO." />
+}
+
+@section Description {
+                Call Center dashboard helps in assessing the performance in different levels such as call center level, agent level, and department level over a period of time.
+    <br />
+    <br />
+    <b>Features:</b>
+    <br />
+    <br />Essential XlsIO supports Call Center dashboard application features. This sample demonstrates following features:
+    <br />
+    <br />
+    <ul>
+        <li>Number formats</li>
+        <li>Formulas</li>
+        <li>Cell style formattings (Borders, Font, Alignment, Fill color)</li>
+        <li>Rich-text formatting</li>
+        <li>Macros for scroll-bars and option buttons</li>
+        <li>Advanced conditional formatting with icon sets</li>
+        <li>Sparklines</li>
+        <li>Charts</li>
+    </ul>
+}
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("callcenterdashboard", "excel", FormMethod.Post);
+            {
+                <div class="rowdiv">
+                    <p style="font-weight:normal">
+                        Click the "Input Template" button to view the input Excel document and click the "Create Document" button to view the created Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+                    </p>
+                </div>
+                <br />
+                <div class="rowdiv">
+                    <div class="celldiv">
+                        <input id="inputbtn" class="e-btn" type="submit" name="button" value="Input Template" style="width:160px; text-transform:capitalize" />
+                        <input id="createbtn" class="e-btn" type="submit" name="button" value="Create Document" style="width:160px; text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section Title {
+        <title>Excel Call Center Dashboard Demo | Syncfusion</title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Excel Call Center Dashboard</h1>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Call Center Dashboard"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Try Syncfusion’s Call Center Dashboard demo. Assess performance across call centers, agents, and departments using XlsIO."",
+        ""url"": ""https://document.syncfusion.com/demos/excel/callcenterdashboard"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""WebPage"",
+        ""name"": ""Call Center Dashboard – Demo"",
+        ""url"": ""https://document.syncfusion.com/demos/excel/callcenterdashboard"",
+        ""description"": ""Try Syncfusion’s Call Center Dashboard demo. Assess performance across call centers, agents, and departments using XlsIO."",
+        ""isPartOf"": {
+            ""@type"": ""WebSite"",
+            ""name"": ""Syncfusion Document Solutions"",
+            ""url"": ""https://document.syncfusion.com/""
+        }
+    }")
+    </script>
+
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""BreadcrumbList"",
+        ""itemListElement"": [
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 1,
+                ""name"": ""Document Solutions"",
+                ""item"": ""https://document.syncfusion.com/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 2,
+                ""name"": ""Excel"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/""
+            },
+            {
+                ""@type"": ""ListItem"",
+                ""position"": 3,
+                ""name"": ""Call Center Dashboard"",
+                ""item"": ""https://document.syncfusion.com/demos/excel/callcenterdashboard""
+            }
+        ]
+    }")
+    </script>
+}

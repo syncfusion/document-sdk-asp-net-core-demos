@@ -1,0 +1,70 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.MarkdownToExcel
+@section ActionDescription {
+    This sample demonstrates how to convert Markdown documents to Excel documents using XlsIO.
+}
+
+@section Meta {
+    <meta name="description" content="This example demonstrates the conversion of Markdown To Excel in ASP.NET Core Excel (XlsIO) library. Explore here for more details." />
+}
+
+@section Description {
+    <br />Essential XlsIO allows to export Markdown document to Excel.
+    <br />
+    <br /><b>Features:</b>
+    <br />
+    <br />
+    <ul>
+        <li>Supports conversion of Markdown documents to Excel format that includes text, numbers, formulas, number formatting, and images.</li>
+    </ul>
+}
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            Html.BeginForm("markdowntoexcel", "excel", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div>
+                    <p style="font-weight:normal">
+                        Select the Markdown document to convert and then click "Convert to Excel" button. Please note that an Excel viewer is required to view the Excel document.
+                    </p>
+                </div>
+                <br />
+                <div style="display:flex">
+                    <label style="font-weight:normal;margin-right: 1rem;margin-top:5px">Select document</label>
+                    <input type="button" value="Browse" class="e-btn" onclick="openPage()" style="width:100px;height:35px;">
+                    <input type="text" id="fileNameBox" value="MarkdownToExcelTemplate.md" readonly="readonly" class="e-input" style="border:none;width:250px;margin-left:1rem;" />
+                    <input type="file" name="file" id="fileUpload" accept=".md" class="e-input" style="display:block;visibility:hidden;width:0;height:0;">
+                </div>
+                <br />
+                <div style="margin-top: 8px">
+                    <input id="inputTemplate" class="e-btn" type="submit" name="button" value="Input Template" style="width:150px;text-transform:capitalize" />
+                    &nbsp;&nbsp;&nbsp;
+                    <input id="generate" name="Button" class="e-btn" type="submit" value="Convert to Excel" style="width:170px; text-transform:capitalize" />
+                    <br />
+                    <div class="text-danger">
+                        @ViewData["Message"]
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+    <script>
+        function openPage() {
+            document.getElementById('fileUpload').click();
+            document.getElementById('fileUpload').addEventListener('change', readFile, false);
+        }
+        function readFile(evt) {
+            var upoadedFiles = evt.target.files;
+
+            filename = upoadedFiles[0].name;
+            document.getElementById('fileNameBox').value = filename;
+        }
+    </script>
+}
+@section Title {
+    <title>ASP.NET Core Excel (XlsIO) library - Markdown To Excel Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Markdown To Excel conversion in ASP.NET Core Excel (XlsIO) Library</h1>
+}

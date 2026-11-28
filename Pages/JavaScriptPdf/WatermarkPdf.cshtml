@@ -1,0 +1,259 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.WatermarkPdf
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Watermark PDF : Syncfusion"; }
+
+<script type="text/javascript">
+    const DEFAULT_PDF_NAME     = 'HTTP Succinctly.pdf';
+    const DEFAULT_STAMP_TEXT   = 'Created using Syncfusion PDF library';
+    const DEFAULT_TRANSPARENCY = 0.25;
+    document.addEventListener('DOMContentLoaded', function () {
+      const pdfFileEl = document.getElementById('pdfFile');
+      const pdfNameEl = document.getElementById('pdfFileName');
+      const useImageEl = document.getElementById('useImage');
+      const imageRow   = document.getElementById('imageRow');
+      const imgFileEl  = document.getElementById('imgFile');
+      const imgNameEl  = document.getElementById('imgFileName');
+      if (pdfNameEl) pdfNameEl.textContent = DEFAULT_PDF_NAME;
+      if (imgNameEl) imgNameEl.textContent = 'No file chosen';
+      if (pdfFileEl && pdfNameEl) {
+        pdfFileEl.addEventListener('change', function () {
+          const f = pdfFileEl.files && pdfFileEl.files[0];
+          pdfNameEl.textContent = f ? f.name : DEFAULT_PDF_NAME;
+        });
+      }
+      if (useImageEl && imageRow) {
+        useImageEl.addEventListener('change', function () {
+          imageRow.style.display = useImageEl.checked ? 'flex' : 'none';
+        });
+      }
+      if (imgFileEl && imgNameEl) {
+        imgFileEl.addEventListener('change', function () {
+          const f = imgFileEl.files && imgFileEl.files[0];
+          imgNameEl.textContent = f ? f.name : 'No file chosen';
+        });
+      }
+      try {
+        if (window.ej && ej.dropdowns && ej.dropdowns.DropDownList) {
+          new ej.dropdowns.DropDownList({ width: '120px' }, '#transparency');
+        }
+      } catch (e) {}
+    });
+    function readUIValues() {
+      const pdfFileEl = document.getElementById('pdfFile');
+      const imgFileEl = document.getElementById('imgFile');
+      const stampText = (document.getElementById('stampText').value || DEFAULT_STAMP_TEXT).trim();
+      const transparency = parseFloat(document.getElementById('transparency').value || DEFAULT_TRANSPARENCY) || DEFAULT_TRANSPARENCY;
+      const useImage = !!document.getElementById('useImage').checked;
+      const userPdf  = pdfFileEl?.files?.[0] || null;
+      const userImg  = imgFileEl?.files?.[0] || null;
+      return { userPdf, userImg, stampText, transparency, useImage };
+    }
+    function onClickWatermarkBtn() {
+      const alertArea = document.getElementById('alertArea');
+      alertArea.style.display = 'none';
+      alertArea.textContent = '';
+      const { useImage, userImg, stampText } = readUIValues();
+      if (useImage && !userImg) {
+        alertArea.textContent = 'Please select a valid image file to add an image watermark.';
+        alertArea.style.display = 'block';
+        return;
+      }
+      if (!useImage && (!stampText || !stampText.trim())) {
+        alertArea.textContent = 'Please enter stamping text or enable image watermark.';
+        alertArea.style.display = 'block';
+        return;
+      }
+      createPdf();
+    }
+    function getPdfBytesOrDefault(userPdf) {
+      if (userPdf) {
+        return userPdf.arrayBuffer()
+          .then(buf => new Uint8Array(buf))
+          .then(bytes => {
+            const head = new TextDecoder('ascii').decode(bytes.slice(0, 5));
+            if (head !== '%PDF-') throw new Error('Selected file is not a valid PDF.');
+            return bytes;
+          });
+      } else {
+        return readFromPdfResources('https://cdn.syncfusion.com/content/pdf-resources/http-succintly.pdf')
+          .then(buf => new Uint8Array(buf))
+          .then(bytes => {
+            const head = new TextDecoder('ascii').decode(bytes.slice(0, 5));
+            if (head !== '%PDF-') throw new Error('Default PDF is not valid.');
+            return bytes;
+          });
+      }
+    }
+    function getImageBytes(userImg) {
+      return userImg.arrayBuffer().then(buf => new Uint8Array(buf));
+    }
+    function createPdf() {
+      const { userPdf, userImg, stampText, transparency, useImage } = readUIValues();
+      const pdfNameEl = document.getElementById('pdfFileName');
+      if (pdfNameEl) pdfNameEl.textContent = userPdf ? userPdf.name : DEFAULT_PDF_NAME;
+      const pdfPromise = getPdfBytesOrDefault(userPdf);
+      const imgPromise = useImage ? getImageBytes(userImg) : Promise.resolve(null);
+      Promise.all([pdfPromise, imgPromise])
+        .then(([pdfBytes, imageBytes]) => {
+          // Create a PdfDocument instance from raw PDF bytes
+          const pdf = new ej.pdf.PdfDocument(pdfBytes);
+          // Maximum width allowed for the watermark text (in points)
+          const maxWidth = 600;
+          // Start with a Helvetica font, size 36, regular style
+          let font = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 36, ej.pdf.PdfFontStyle.regular);
+          let textSize = font.measureString(stampText);
+          while (textSize.width > maxWidth && font.size > 6) {
+            font = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, font.size - 1, ej.pdf.PdfFontStyle.regular);
+            textSize = font.measureString(stampText);
+          }
+          // Get the total page count of the loaded PDF
+          const pageCount = pdf.pageCount || 0;
+          // If stampText is non-empty after trimming, draw a diagonal watermark text on each page
+          if (stampText && stampText.trim()) {
+            for (let i = 0; i < pageCount; i++) {
+              const page = pdf.getPage(i);
+              const g = page.graphics;
+              // Save the current graphics state to restore later
+              g.save();
+              // Set global transparency for the watermark text (0-1 range typically)
+              g.setTransparency(transparency);
+              // Get the page dimensions
+              const width = g.clientSize.width;
+              const height = g.clientSize.height;
+              g.translateTransform({ x: width / 2, y: height / 2 });
+              // Rotate the coordinate system to draw text at -45 degrees (diagonal)
+              g.rotateTransform(-45);
+              // Use a solid red brush for the text (RGB: 255, 0, 0)
+              const brush = new ej.pdf.PdfBrush({ r: 255, g: 0, b: 0 });
+              // Draw the text centered around the current origin
+              g.drawString(stampText, font, { x: -(textSize.width / 2), y: -(textSize.height / 2), width, height }, brush);
+              // Restore graphics state
+              g.restore();
+            }
+          }
+          if (useImage && imageBytes) {
+            // Create a bitmap from the provided image bytes
+            const bmp = new ej.pdf.PdfBitmap(imageBytes);
+            for (let i = 0; i < pageCount; i++) {
+              const page = pdf.getPage(i);
+              const g = page.graphics;
+              // Set transparency for the image watermark
+              g.setTransparency(transparency);
+              // Get the page dimensions
+              const width = g.clientSize.width;
+              const height = g.clientSize.height;
+              // Draw the image stretched to cover the entire page
+              g.drawImage(bmp, { x: 0, y: 0, width, height });
+            }
+          }
+          // Save and download the PDF document
+          pdf.save('Watermarked.pdf');
+          // Destroy the PDF document instance
+          pdf.destroy();
+        })
+    }
+    // --- Helper Function: Read PDF from Resources ---
+    // Fetches PDF data from remote URL and converts to Uint8Array format
+    async function readFromPdfResources(url) {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch PDF: ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        return new Uint8Array(arrayBuffer);
+    }
+    window.onClickWatermarkBtn = onClickWatermarkBtn;
+</script>
+@section ControlsSection {
+  <div class="control-section">
+    <div class="card" style="padding:16px; border:1px solid #e5e7eb; border-radius:8px;">
+      <div class="row">
+        <label class="row__label" for="pdfFile">Choose PDF</label>
+        <input id="pdfFile" class="file-input" type="file" accept="application/pdf">
+        <label for="pdfFile" class="e-btn file-btn">Choose File</label>
+        <span id="pdfFileName" class="file-name">HTTP Succinctly.pdf</span>
+      </div>
+      <div class="row">
+        <label class="row__label" for="stampText">Stamping Text</label>
+        <input id="stampText" type="text" class="e-input" style="width:420px"
+               value="Created using Syncfusion PDF library">
+      </div>
+      <div class="row">
+        <label class="row__label" for="transparency">Set Transparency</label>
+        <select id="transparency" class="e-input" style="width:120px;">
+          <option value="0.10">10</option>
+          <option value="0.15">15</option>
+          <option value="0.20">20</option>
+          <option value="0.25" selected>25</option>
+          <option value="0.30">30</option>
+          <option value="0.35">35</option>
+          <option value="0.40">40</option>
+          <option value="0.50">50</option>
+        </select>
+        <span style="color:#6b7280;">%</span>
+      </div>
+      <div class="row">
+        <input id="useImage" type="checkbox">
+        <label for="useImage" style="font-weight:600; margin-top:10px;">Image watermark</label>       
+      </div>
+      <div id="imageRow" class="row" style="display:none;">
+        <label class="row__label" for="imgFile">Choose Image</label>
+        <input id="imgFile" class="file-input" type="file" accept="image/*">
+        <label for="imgFile" class="e-btn file-btn">Choose File</label>
+        <span id="imgFileName" class="file-name">No file chosen</span>
+      </div>
+      <div id="alertArea" style="display:none; margin-top:8px; color:#b91c1c; font-weight:600;"></div>
+      <div>
+      <p class="description">
+        Click the button to view a PDF document generated by JavaScript PDF Library. Please note that Adobe Reader or its
+        equivalent is required to view the resultant document.
+      </p>
+    </div>
+      <div style="margin-top:16px;">
+        <button id="watermarkBtn" class="e-btn" onclick="onClickWatermarkBtn()" style="width:150px;">
+          Watermark PDF
+        </button>
+           </div>
+    </div>
+  </div>
+}
+<style>
+  .row { display:flex; align-items:center; gap:10px; margin:10px 0; }
+  .row__label { min-width:140px; font-weight:600; }
+  .control-section .file-input {
+    position:absolute;
+    width:1px; height:1px;
+    padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); border:0;
+  }
+  .file-btn {  }
+  .file-name { color:#6b7280; }
+</style>
+
+@section ActionDescription{
+    <div id="action-description">
+      <p>
+        This sample demonstrates how to stamp an existing PDF document using text. The Essential PDF supports watermarking
+        both stamp or watermark with text and images in the PDF document.
+      </p>
+    </div>
+}
+@section Meta{
+       <meta name="description" content="This example demonstrates the Watermark PDF in JavaScript PDF Library. Explore here for more details." />
+}
+@section Description{
+    <div id="description">
+      <p>This feature can be used to stamp the PDF document for draft, confidential, review purpose only, company logo,
+        copyright notice, and more. More information about the watermark can be found in this documentation <a
+          href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/watermarks" style="text-decoration: none;">section</a>.</p>
+    </div>
+}
+@section Title{
+    <title>JavaScript PDF Library - Watermark PDF Example - Syncfusion Demos </title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Watermark PDF in JavaScript PDF Library</h1>
+}

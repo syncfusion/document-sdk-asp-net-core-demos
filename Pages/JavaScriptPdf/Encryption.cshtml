@@ -1,0 +1,338 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.Encryption
+
+@using Syncfusion.EJ2
+
+@{ ViewData["Title"] = "JavaScript PDF Library : Encryption : Syncfusion"; }
+@{ var Title = "JavaScript PDF Library : Encryption : Syncfusion"; }
+
+<style>
+    .control-section {
+        padding: 12px;
+    }
+
+    .tablediv {
+        margin-top: 20px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+    }
+
+    .radio-label {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 30px;
+        margin-top: 7px;
+        cursor: pointer;
+        font-weight: normal;
+    }
+
+    .radio-label input[type="radio"] {
+        margin-right: 8px;
+        margin-top: -1px;
+        cursor: pointer;
+    }
+
+    #ownerPassword, #userPassword{
+        background: transparent;
+    }
+
+    .card {
+        border: 1px solid var(--e-border-color, #ddd);
+        border-radius: 4px;
+        margin-bottom: 16px;
+        background: transparent;
+    }
+
+    .card-title {
+        font-weight: 600;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--e-border-color, #eee);
+        background: transparent;
+    }
+
+    .e-label {
+        min-width: 200px;
+        color: inherit;
+        font-weight: bold;
+    }
+
+    .card-body {
+        padding: 12px;
+    }
+
+    .form-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+
+    .form-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 0px;
+        align-items: center;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+        width: 300px;
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 1px solid var(--e-border-color, #ccc);
+        border-radius: 4px;
+        font-size: 14px;
+        color: inherit;
+        box-sizing: border-box;
+    }
+
+    .create-btn-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+    }
+
+    #encryptPdfBtn {
+        width: 150px;
+    }
+</style>
+
+<script type="text/javascript">
+    // --- DOM Element References ---
+    // These will be initialized in the initializeEventHandlers function
+    let userPasswordEl;
+    let ownerPasswordEl;
+    let encryptBtn;
+
+    // --- Initialization ---
+    // Wire up event handlers on document ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeEventHandlers);
+    } else {
+        initializeEventHandlers();
+    }
+
+    function initializeEventHandlers() {
+        // Cache references to form elements after DOM is ready
+        userPasswordEl = document.getElementById('userPassword');
+        ownerPasswordEl = document.getElementById('ownerPassword');
+        encryptBtn = document.getElementById('encryptPdfBtn');
+
+        // Set default password values
+        if (userPasswordEl) userPasswordEl.value = 'password';
+        if (ownerPasswordEl) ownerPasswordEl.value = 'syncfusion';
+
+        // Wire up button click handler
+        if (encryptBtn) {
+            encryptBtn.onclick = async function() {
+                await encryptPdf();
+            };
+        }
+    }
+
+    // --- Helper Function: Get Selected Radio Button ---
+    // Retrieves the value of the selected radio button in a group
+    function getSelectedRadio(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : null;
+    }
+
+    // --- Helper Function: Read PDF from Resources ---
+    // Fetches PDF data from remote URL and returns as Uint8Array
+    async function readFromPdfResources(fileName) {
+        const res = await fetch(fileName);
+        if (!res.ok) throw new Error(`Failed to fetch ${fileName}: ${res.status} ${res.statusText}`);
+        const buf = await res.arrayBuffer();
+        return new Uint8Array(buf);
+    }
+
+    // --- Main Encryption Function ---
+    // Creates a PDF document with encryption settings and downloads it
+    async function encryptPdf() {
+        try {
+            const encryptionType = getSelectedRadio('encryptionType');
+            const userPassword = (document.getElementById('userPassword')?.value || 'password').trim();
+            const ownerPassword = (document.getElementById('ownerPassword')?.value || 'syncfusion').trim();
+
+            // --- Create PDF Document ---
+            // Initialize PDF document with default page settings
+            let pdf = new ej.pdf.PdfDocument();
+            let settings = new ej.pdf.PdfPageSettings({
+                margins: new ej.pdf.PdfMargins(0)
+            });
+            let page = pdf.addPage(settings);
+            let graphics = page.graphics;
+
+            // --- Set Up Fonts and Brushes ---
+            // Define fonts and brushes for document content
+            let black = new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 });
+            let font = pdf.embedFont(ej.pdf.PdfFontFamily.timesRoman, 14, ej.pdf.PdfFontStyle.bold);
+            let smallFont = pdf.embedFont(ej.pdf.PdfFontFamily.timesRoman, 11, ej.pdf.PdfFontStyle.bold);
+
+            // --- Map Encryption Type ---
+            // Convert selected encryption type to PdfEncryptionType enum value
+            let encType = ej.pdf.PdfEncryptionType.aesBit128;
+
+            switch (encryptionType) {
+                case "40_RC4":
+                    encType = ej.pdf.PdfEncryptionType.rc4Bit40;
+                    break;
+                case "128_RC4":
+                    encType = ej.pdf.PdfEncryptionType.rc4Bit128;
+                    break;
+                case "128_AES":
+                    encType = ej.pdf.PdfEncryptionType.aesBit128;
+                    break;
+                case "256_AES":
+                    encType = ej.pdf.PdfEncryptionType.aesBit256Rev5;
+                    break;
+                case "256_AES_Revision_6":
+                    encType = ej.pdf.PdfEncryptionType.aesBit256Rev6;
+                    break;
+            }
+
+            // --- Set Security Settings ---
+            // Apply encryption with user password, owner password, and encryption type
+            pdf.setSecurity({
+                userPassword: userPassword,
+                ownerPassword: ownerPassword,
+                encryptionType: encType
+            });
+
+            // --- Extract Encryption Details ---
+            // Parse encryption type to extract key size and algorithm
+            let keySize = '';
+            let algorithm = '';
+
+            if (encryptionType) {
+                // Extract key size: 40, 128, or 256
+                const keySizeMatch = encryptionType.match(/(\d+)/);
+                keySize = keySizeMatch ? keySizeMatch[1] : '';
+
+                // Extract algorithm: RC4 or AES
+                if (encryptionType.includes('RC4')) {
+                    algorithm = 'RC4';
+                } else if (encryptionType.includes('AES')) {
+                    algorithm = 'AES';
+                }
+            }
+
+            // --- Create Document Content ---
+            // Build text content showing encryption settings
+            let text = "Security options:\n\n" +
+                `KeySize: ${keySize}\n\n` +
+                `Encryption Algorithm: ${algorithm}\n\n` +
+                `Owner Password: ${ownerPassword}\n\n` +
+                `Permissions: Print, FullQualityPrint\n\n` +
+                `User Password: ${userPassword}`;
+
+            // --- Draw Content on Page ---
+            // Add title and details about encryption settings
+            graphics.drawString("Document is Encrypted with following settings", font, { x: 10, y: 20, width: 500, height: 100 }, black);
+            graphics.drawString(text, smallFont, { x: 40, y: 80, width: 500, height: 400 }, black);
+
+            // --- Save and Download PDF ---
+            // Save the encrypted PDF document
+            pdf.save('Secure.pdf');
+            // Destroy the document instance to free resources
+            pdf.destroy();
+        } catch (error) {
+            console.error('Encryption failed:', error);
+            alert(`Error: ${error instanceof Error ? error.message : 'Failed to create encrypted PDF'}`);
+        }
+    }
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div style="font-size:14px">
+            <p>Click the button below to view a PDF created with JavaScript PDF Library. Please note that Adobe Reader or its equivalent is required to view the resultant document.</p>
+        </div>
+
+        <div class="tablediv" style="font-size:14px; margin-top:20px;">
+            <div class="card">
+                <div class="card-title">Encryption Settings</div>
+                <div class="card-body">
+                    <!-- --- Encryption Type Selection --- -->
+                    <div class="form-row">
+                        <label class="e-label">Encryption Type:</label>
+                        <div class="form-group">
+                            <label class="radio-label">
+                                <input type="radio" class="radio-btn" id="encrypt40RC4" name="encryptionType" value="40_RC4" />
+                                40 Bit RC4
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" class="radio-btn" id="encrypt128RC4" name="encryptionType" value="128_RC4" />
+                                128 Bit RC4
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" class="radio-btn" id="encrypt128AES" name="encryptionType" value="128_AES" checked />
+                                128 Bit AES
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" class="radio-btn" id="encrypt256AES" name="encryptionType" value="256_AES" />
+                                256 Bit AES
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" class="radio-btn" id="encrypt256Rev6" name="encryptionType" value="256_AES_Revision_6" />
+                                256 Bit AES Revision 6
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- --- User Password Input --- -->
+                    <div class="form-row">
+                        <label class="e-label" for="userPassword">User Password:</label>
+                        <input type="text" id="userPassword" placeholder="Enter user password" value="password" />
+                    </div>
+
+                    <!-- --- Owner Password Input --- -->
+                    <div class="form-row">
+                        <label class="e-label" for="ownerPassword">Owner Password:</label>
+                        <input type="text" id="ownerPassword" placeholder="Enter owner password" value="syncfusion" />
+                    </div>
+
+                    <!-- --- Encrypt PDF Button --- -->
+                    <div class="create-btn-row">
+                        <button id="encryptPdfBtn" class="e-btn">
+                            Encrypt PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>
+            This sample demonstrates how to encrypt the PDF document with encryption standards like 40-bit RC4, 128-bit RC4, 128-bit AES, 256-bit AES Revision 6 (PDF 1.7 Extension Level 3) and advanced encryption standard 256-bit AES Revision 6 (PDF 2.0) to protect documents against unauthorized access.
+        </p>
+    </div>
+}
+
+@section Meta{
+    <meta name="description" content="This example demonstrates the Encryption in JavaScript PDF Library. Explore here for more details." />
+}
+
+@section Description{
+    <div id="description">
+        <p>It is possible to protect with user password or owner password or both passwords and also possible to change or remove password and permission. More information about JavaScript PDF Library can be found in this documentation <a
+          href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/overview" style="text-decoration: none;">section</a>.
+        </p>
+    </div>
+}
+
+@section Title{
+    <title>JavaScript PDF Library - Encryption Example - Syncfusion Demos</title>
+}
+
+@section Header{
+    <h1 class='sb-sample-text'>Encryption Example in JavaScript PDF Library</h1>
+}

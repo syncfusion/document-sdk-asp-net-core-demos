@@ -1,0 +1,457 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.FindText
+
+@using Syncfusion.EJ2
+
+@{ ViewData["Title"] = "JavaScript PDF Library : Find Text : Syncfusion"; }
+@{ var Title = "JavaScript PDF Library : Find Text : Syncfusion"; }
+
+<style>
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    td {
+        vertical-align: top;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 500;
+    }
+
+    #searchText {
+        margin-left: 15px;
+        margin-bottom: 10px;
+        width: 200px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 100px;
+        resize: vertical;
+    }
+
+    .error {
+        color: #d32f2f;
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #ffebee;
+        border-radius: 4px;
+        display: none;
+    }
+
+    .success {
+        color: #388e3c;
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #e8f5e9;
+        border-radius: 4px;
+        display: none;
+    }
+
+    .choose-btn {
+        margin-top: 15px;
+    }
+
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+
+    .file-name {
+        color: #6b7280;
+        margin-left: 8px;
+    }
+
+    #findBtn {
+        width: 150px;
+        margin-bottom: 15px;
+    }
+
+    .text-class {
+        font-weight: bold;
+    }
+</style>
+
+<script type="text/javascript">
+    // --- Configuration Constants ---
+    // Default PDF URL from CDN and default filename for display
+    const DEFAULT_PDF_URL = 'https://cdn.syncfusion.com/content/pdf-resources/pdf-succinctly.pdf';
+    const DEFAULT_FILENAME = 'PDF Succinctly.pdf';
+
+    // --- Global State Variables ---
+    // Track the currently selected file and PDF URL
+    let selectedFile = null;
+    let currentPdfUrl = DEFAULT_PDF_URL;
+
+    // --- DOM Element References ---
+    // These will be initialized in the initializeEventHandlers function
+    let fileInput;
+    let searchTextInput;
+    let resultTextarea;
+    let errorMessage;
+    let successMessage;
+    let filenameDisplay;
+    let matchCaseCheckbox;
+    let wholeWordCheckbox;
+    let findBtn;
+
+    // --- Initialization ---
+    // Wire up event handlers on document ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeEventHandlers);
+    } else {
+        initializeEventHandlers();
+    }
+
+    function initializeEventHandlers() {
+        // Cache references to form elements after DOM is ready
+        fileInput = document.getElementById('fileInput');
+        searchTextInput = document.getElementById('searchText');
+        resultTextarea = document.getElementById('resultTextarea');
+        errorMessage = document.getElementById('errorMessage');
+        successMessage = document.getElementById('successMessage');
+        filenameDisplay = document.getElementById('filenameDisplay');
+        matchCaseCheckbox = document.getElementById('matchCaseCheckbox');
+        wholeWordCheckbox = document.getElementById('wholeWordCheckbox');
+        findBtn = document.getElementById('findBtn');
+
+        // Set default search text value
+        if (searchTextInput) {
+            searchTextInput.value = 'PDF';
+        }
+
+        // File input change handler: track selected file and update display
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                if (file) {
+                    selectedFile = file;
+                    if (filenameDisplay) {
+                        filenameDisplay.textContent = file.name;
+                    }
+                    clearMessages();
+                }
+            });
+        }
+
+        // Find text button click handler: initiate text search
+        if (findBtn) {
+            findBtn.onclick = async function () {
+                await findText();
+            };
+        }
+    }
+
+    // --- Helper Function: Read File as Bytes ---
+    // Converts a File object to Uint8Array using FileReader API
+    async function readFileAsBytes(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function () {
+                if (reader.result instanceof ArrayBuffer) {
+                    resolve(new Uint8Array(reader.result));
+                } else {
+                    reject(new Error('Failed to read file'));
+                }
+            };
+            reader.onerror = function () {
+                reject(new Error('File reading error'));
+            };
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    // --- Helper Function: Read PDF from Remote URL ---
+    // Fetches PDF data from CDN or remote URL and returns as Uint8Array
+    async function readFromPdfResources(url) {
+        const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`Failed to fetch PDF: ${res.status} ${res.statusText}`);
+        }
+        const buf = await res.arrayBuffer();
+        return new Uint8Array(buf);
+    }
+
+    // --- Helper Function: Show Error Message ---
+    // Displays error message and hides success message
+    function showError(message) {
+        if (errorMessage) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+        if (successMessage) {
+            successMessage.style.display = 'none';
+        }
+    }
+
+    // --- Helper Function: Show Success Message ---
+    // Displays success message and hides error message
+    function showSuccess(message) {
+        if (successMessage) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+        }
+        if (errorMessage) {
+            errorMessage.style.display = 'none';
+        }
+    }
+
+    // --- Helper Function: Clear Messages ---
+    // Hides both error and success messages
+    function clearMessages() {
+        if (errorMessage) {
+            errorMessage.style.display = 'none';
+            errorMessage.textContent = '';
+        }
+        if (successMessage) {
+            successMessage.style.display = 'none';
+            successMessage.textContent = '';
+        }
+    }
+
+    // --- Main Find Text Function ---
+    // Searches for specified text in PDF document with optional case and whole word matching
+    async function findText() {
+        try {
+            // --- Validate Search Input ---
+            // Ensure user has entered text to search
+            const searchText = (searchTextInput?.value || '').trim();
+            if (!searchText) {
+                showError('Please enter text to search.');
+                return;
+            }
+
+            // --- Clear Previous Results ---
+            // Reset results display and messages
+            clearMessages();
+            if (resultTextarea) resultTextarea.value = '';
+
+            // --- Load PDF Document ---
+            // Determine which PDF to load (uploaded file or default CDN URL)
+            let pdfBytes;
+            if (selectedFile) {
+                pdfBytes = await readFileAsBytes(selectedFile);
+            } else {
+                pdfBytes = await readFromPdfResources(currentPdfUrl);
+            }
+
+            // --- Create PDF Document Instance ---
+            // Initialize PDF document from bytes for text extraction
+            const pdf = new ej.pdf.PdfDocument(pdfBytes);
+
+            // --- Initialize Data Extractor ---
+            // Create extractor instance for text search operations
+            const extractor = new ej.pdfdataextract.PdfDataExtractor(pdf);
+
+            // --- Prepare Search Options ---
+            // Set up search options based on user checkbox selections
+            const options = {
+                caseSensitive: matchCaseCheckbox && matchCaseCheckbox.checked,
+                wholeWord: wholeWordCheckbox && wholeWordCheckbox.checked
+            };
+
+            // --- Execute Text Search ---
+            // Use synchronous find text method with search options
+            let results;
+            try {
+                results = extractor.findTextSync(searchText, options);
+            } catch (searchError) {
+                console.error('findTextSync error:', searchError);
+                results = null;
+            }
+
+            // --- Process Search Results ---
+            // Collect all occurrences with page numbers and coordinates
+            const occurrences = [];
+            let totalMatches = 0;
+
+            if (results) {
+                // Try different result formats
+                let searchResultsArray = null;
+                if (results.searchResults) {
+                    searchResultsArray = results.searchResults;
+                } else if (Array.isArray(results)) {
+                    searchResultsArray = results;
+                } else if (results.result) {
+                    searchResultsArray = results.result;
+                }
+
+                if (searchResultsArray) {
+                    // Handle Map structure (results.searchResults is a Map)
+                    if (searchResultsArray instanceof Map) {
+                        // Iterate through Map entries [pageNumber, rectanglesArray]
+                        searchResultsArray.forEach((rectanglesArray, pageNumber) => {
+                            if (Array.isArray(rectanglesArray)) {
+                                rectanglesArray.forEach((rectangle) => {
+                                    occurrences.push({
+                                        pageNumber: pageNumber,  // Map key is already the page number
+                                        x: rectangle.x || 0,
+                                        y: rectangle.y || 0,
+                                        width: rectangle.width || 0,
+                                        height: rectangle.height || 0
+                                    });
+                                    totalMatches++;
+                                });
+                            }
+                        });
+                    } 
+                    // Handle regular array structure
+                    else if (Array.isArray(searchResultsArray)) {
+                        searchResultsArray.forEach((boundsCollection, pageIndex) => {
+                            if (Array.isArray(boundsCollection)) {
+                                boundsCollection.forEach((rectangle) => {
+                                    occurrences.push({
+                                        pageNumber: pageIndex + 1,  // Convert to 1-based page numbers
+                                        x: rectangle.x || 0,
+                                        y: rectangle.y || 0,
+                                        width: rectangle.width || 0,
+                                        height: rectangle.height || 0
+                                    });
+                                    totalMatches++;
+                                });
+                            }
+                        });
+                    }
+                }
+            }
+
+            // --- Cleanup PDF Document ---
+            // Destroy PDF instance to release resources
+            pdf.destroy();
+
+            // --- Display Results ---
+            // Format and display search results or "not found" message
+            if (totalMatches > 0) {
+                let resultText = `The text "${searchText}" appears ${totalMatches} times in this document\n`;
+
+                occurrences.forEach((occurrence, index) => {
+                    resultText += `Occurrence ${index + 1} is on page ${occurrence.pageNumber} with the following coordinates: `;
+                    resultText += `X:${occurrence.x}; Y:${occurrence.y}; Width:${occurrence.width}; Height:${occurrence.height}\n`;
+                });
+
+                if (resultTextarea) {
+                    resultTextarea.value = resultText;
+                    resultTextarea.scrollTop = 0;
+                }
+                showSuccess(`Search complete. Found ${totalMatches} match(es).`);
+            } else {
+                if (resultTextarea) {
+                    resultTextarea.value = `No matches found for "${searchText}" in the PDF.`;
+                    resultTextarea.scrollTop = 0;
+                }
+                showError('Search complete. No matches found.');
+            }
+        } catch (error) {
+            console.error('Find text error:', error);
+            console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+            const errorMsg = error instanceof Error ? error.message : String(error);
+            showError(`Error: ${errorMsg}`);
+            if (resultTextarea) {
+                resultTextarea.value = `Error occurred: ${errorMsg}\n\nPlease check browser console (F12) for details.`;
+            }
+        }
+    }
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv">
+            <span class="rowdiv">
+                Click the button to find text in PDF document using JavaScript PDF Library.
+            </span>
+            <div class="tablediv">
+                <div class="rowdiv">
+                    <br>
+                    <text class="text-class">Choose a PDF file to perform find text</text>
+                    <div class="celldiv">
+                        <table>
+                            <!-- --- File Input Section --- -->
+                            <tr>
+                                <td align="left">
+                                    <input id="fileInput" class="file-input" type="file" accept="application/pdf">
+                                    <label for="fileInput" class="e-btn choose-btn">Choose File</label>&nbsp;
+                                    <span id="filenameDisplay" class="file-name">PDF Succinctly.pdf</span>
+                                </td>
+                            </tr>
+                            <!-- --- Search Text Input Section --- -->
+                            <tr>
+                                <td align="left">
+                                    <strong><text for="searchText">Enter the text to search in the PDF:</text></strong>
+                                    <input id="searchText" class="e-input" type="text" placeholder="Enter text to find" value="PDF">
+                                </td>
+                            </tr>
+                            <!-- --- Search Options Section --- -->
+                            <tr>
+                                <td align="left">
+                                    <label style="display: inline-flex; align-items: center; margin-right: 30px;">
+                                        <input type="checkbox" id="matchCaseCheckbox" style="margin-right: 8px; margin-top: 0px;">
+                                        Match Case
+                                    </label>
+                                    <label style="display: inline-flex; align-items: center;">
+                                        <input type="checkbox" id="wholeWordCheckbox" style="margin-right: 8px; margin-top: 0px;">
+                                        Whole Word
+                                    </label>
+                                </td>
+                            </tr>
+                            <!-- --- Find Text Button Section --- -->
+                            <tr>
+                                <td align="left">
+                                    <button id="findBtn" class="e-btn" type="button">Find Text</button>
+                                </td>
+                            </tr>
+                            <!-- --- Results Display Section --- -->
+                            <tr>
+                                <td align="left">
+                                    <strong><text for="resultTextarea">Find Text Results:</text></strong>
+                                    <textarea ref="resultTextareaRef" id="resultTextarea" style="height: 200px; background: transparent;" readonly></textarea>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- --- Error and Success Messages --- -->
+            <div id="errorMessage" class="error"></div>
+            <div id="successMessage" class="success"></div>
+        </div>
+    </div>
+}
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates how to search for specific text in a PDF document and retrieve the pages where the text
+        appears.</p>
+    </div>
+}
+
+@section Meta{
+    <meta name="description" content="This example demonstrates the Find Text feature in JavaScript PDF Library. Explore here for more details." />
+}
+
+@section Description{
+    <div id="description">
+        <p>
+        This feature allows users to search for text in a PDF document and retrieve the corresponding page numbers for
+        quick navigation and reference. More information can be found in this documentation <a
+            href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/overview">section</a>.
+        </p>
+    </div>
+}
+
+@section Title{
+    <title>JavaScript PDF Library - Find Text Example - Syncfusion Demos</title>
+}
+
+@section Header{
+    <h1 class='sb-sample-text'>Find Text Example in JavaScript PDF Library</h1>
+}
