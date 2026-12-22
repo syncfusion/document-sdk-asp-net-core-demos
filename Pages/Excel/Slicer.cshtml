@@ -1,0 +1,140 @@
+﻿@page
+@model EJ2CoreSampleBrowser.Pages.Excel.Slicer
+@section ActionDescription {
+   The sample shows how to create and use slicers in table and pivot table
+}
+@section Meta {
+    <meta name="description" content="This example demonstrates the Slicers in ASP.NET Core Excel (XlsIO) library. Explore here for more details.." />
+}
+@section Description {
+            Slicers are UI filters that help to display only specific data based on the selection criteria. It provides easy and simple UI options to enable/disable the filters in a table or pivot table.
+    <br />
+    <br /><b>Features:</b>
+    <br />
+    <ul>
+        <li>Create slicers and filter table or pivot table data.</li>
+        <li>Format slicers with built-in styles.</li>
+    </ul>
+}
+@section ControlsSection
+{
+    <div class="control-section">
+        @{
+            Html.BeginForm("slicer", "excel", FormMethod.Post);
+            {
+                <div class="rowdiv">
+                    <p style="font-weight:normal">
+                        Click the "Input Template" button to view the input Excel document and click the "Create Document" button to view the output Excel document. Please note that the Microsoft Excel viewer or Microsoft Excel is required to view the Excel document.
+                    </p>
+                </div>
+                <div class="rowdiv">
+                    <table id="PanelTable" width="450px">
+                        <tr>
+                            <td style="padding-bottom:14px;">
+                                <table>
+                                    <tr>
+                                        <td style="padding-right:24px;"><b>Create slicer for</b></td>
+                                        <td style="padding-right:20px;">
+                                            <label style="cursor:pointer;">
+                                                <input type="radio" name="SlicerType" id="slicerTable" value="Table" checked onclick="slicerTypeChanged()" /> Table
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <label style="cursor:pointer;">
+                                                <input type="radio" name="SlicerType" id="slicerPivot" value="PivotTable" onclick="slicerTypeChanged()" /> Pivot Table
+                                            </label>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span id="chooseLabel">Choose the columns to create slicers</span>
+                                <table style="margin-top:8px;">
+                                    <tr>
+                                        <td style="padding:6px 24px 6px 0;"> <br/> Slicer 1 <span class="fieldType">column</span></td>
+                                        <td>
+                                            <select name="Columns1" id="columns1" onchange="change()" class="e-dropdown-popup">
+                                                <option selected>Requester</option>
+                                                <option>Assignee</option>
+                                                <option>Status</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                    <tr id="tblColumns">
+                                        <td style="padding:6px 24px 6px 0;"> <br/> Slicer 2 <span class="fieldType">column</span></td>
+                                        <td>
+                                            <select name="Columns2" id="columns2" onchange="change1()" class="e-dropdown-popup">
+                                                <option>Requester</option>
+                                                <option>Assignee</option>
+                                                <option selected>Status</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <br />
+                                <br />
+                                <table>
+                                    <tr>
+                                        <td>
+                                            <input id="viewtemplate" class="e-btn" type="submit" name="view" value="Input Template" text-transform:capitalize" />
+                                        </td>
+                                        <td style="width:20px;">
+                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                                        </td>
+                                        <td>
+                                            <input id="Create Document" class="e-btn" type="submit" name="CreateDocument" value="Create Document" text-transform:capitalize" />
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                Html.EndForm();
+                Html.EndForm();
+            }
+        }
+    </div>
+
+<script>
+    var slicerColumns = {
+        Table: ["Requester", "Assignee", "Status"],
+        PivotTable: ["Region", "Employee", "Item"]
+    };
+    function fillSelect(id, items, selectedIndex) {
+        var sel = document.getElementById(id);
+        sel.innerHTML = "";
+        items.forEach(function (text, i) {
+            var o = document.createElement("option");
+            o.text = text;
+            o.selected = (i === selectedIndex);
+            sel.add(o);
+        });
+    }
+    function slicerTypeChanged() {
+        var type = document.getElementById("slicerPivot").checked ? "PivotTable" : "Table";
+        fillSelect("columns1", slicerColumns[type], 0);
+        fillSelect("columns2", slicerColumns[type], 2);
+        document.getElementById("chooseLabel").innerText =
+            type === "Table" ? "Choose the columns to create slicers" : "Choose the pivot fields to create slicers";
+        document.querySelectorAll(".fieldType").forEach(function (e) {
+            e.innerText = type === "Table" ? "column" : "field";
+        });
+    }
+    //Keep the dropdowns in sync with the selected option, including when the browser restores the form state
+    window.addEventListener("pageshow", slicerTypeChanged);
+</script>
+}
+@section Title {
+    <title>ASP.NET Core Excel (XlsIO) library - Slicer Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Example of Slicer in ASP.NET Core Excel (XlsIO) Library</h1>
+}

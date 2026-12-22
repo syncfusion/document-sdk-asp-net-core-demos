@@ -1,0 +1,164 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.PowerPoint.FindAndReplace
+
+@using Syncfusion.EJ2
+@{
+    var Title = "    Essential Presentation (PowerPoint) : Find and Replace : Syncfusion";
+}
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("findandreplace", "powerpoint", FormMethod.Post);
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated PowerPoint document. Please note that Microsoft PowerPoint Viewer or Microsoft PowerPoint is required to view the resultant PowerPoint document.
+                    <div style="margin-top: 10px">
+                        Find using:
+                        <select id="FindUsing" name="FindUsing" class="e-dropdown-popup" onChange="isFindUsingChanged(this)">
+                            <option value="0" selected>Text</option>
+                            <option value="1">Regex</option>
+                        </select>
+                    </div>
+                    <div style="margin-top: 10px; display: block;" id="FindText">
+                        Text to Find :
+                        <input type="text" class="e-input" id="textBox1" name="FindText" value="{product}" style="width:300px" />
+                        &nbsp;
+                        Text to Replace :
+                        <input type="text" class="e-input" id="textBox2" name="ReplaceText" value="Service" style="width:300px" />
+                    </div>
+                    <div style="margin-top: 10px; display: none;" id="FindTextUsingRegex">
+                        Regex to Find :
+                        <input type="text" class="e-input" id="textBox1" name="FindTextUsingRegex" value="{[A-Za-z]+}" style="width:300px" />
+                        &nbsp;
+                        Text to Replace :
+                        <input type="text" class="e-input" id="textBox2" name="ReplaceText" value="Service" style="width:300px" />
+                    </div>
+                    <div style="margin-top: 10px">
+                        <input type="checkbox" name="MatchCase" value="MatchCase" id="matchcase" />
+                        Match case
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="checkbox" name="MatchWholeWord" value="MatchWholeWord" id="matchwholeword" />
+                        Match whole word
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="checkbox" name="ReplaceFirst" value="ReplaceFirst" id="replacefirst" />
+                        Replace only the first occurrence
+                    </div>
+                    <div style="margin-top: 8px">
+                        <input id="viewtemplate" name="button" class="e-btn" type="submit" value="View Input Template" style="text-transform:capitalize" />
+                        &nbsp;
+                        <input id="generate" name="button" class="e-btn" type="submit" value="Replace" style="width:140px; text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+    <script type="text/javascript">
+        function isFindUsingChanged(element) {
+            var selectedValue = element.options[element.selectedIndex].text;
+            if (selectedValue == "Regex") {
+                document.getElementById("FindText").style.display = 'none';
+                document.getElementById("FindTextUsingRegex").style.display = 'block';
+                document.getElementById("matchcase").checked = false
+                document.getElementById("matchwholeword").checked = false;
+                document.getElementById("replacefirst").checked = false;
+                document.getElementById("matchcase").disabled = 'disabled';
+                document.getElementById("matchwholeword").disabled = 'disabled';
+            }
+            else {
+                document.getElementById("FindText").style.display = 'block';
+                document.getElementById("FindTextUsingRegex").style.display = 'none';
+                document.getElementById("matchcase").checked = false
+                document.getElementById("matchwholeword").checked = false;
+                document.getElementById("replacefirst").checked = false;
+                document.getElementById("matchcase").disabled = false
+                document.getElementById("matchwholeword").disabled = false;
+            }
+        }
+    </script>
+}
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to replace a specific text or text pattern in the PowerPoint presentation with another text using Find and Replace functionality of <a href="https://www.syncfusion.com/document-sdk/net-powerpoint-library">.NET PowerPoint Library</a>.
+    </div>
+}
+@section Description{
+    <div>
+         <a href="https://www.syncfusion.com/document-sdk/net-powerpoint-library">.NET PowerPoint Library</a> allows you to replace a specific text in the PowerPoint presentation with another text.
+        <ul>
+            <li>
+                You can find the static text or text pattern using regular expression.
+            </li>
+            <li>
+                You can find and replace the text with another text in all PowerPoint slides and elements such as Shape, Textbox, Table, SmartArt, etc.
+            </li>
+            <li>
+                You can replace the text in specific slide, notes slide, master slide or layout slide.
+            </li>
+            <li>
+                You can replace the text by matching case, whole word and all occurrence or first occurrence alone.
+            </li>
+            <li>
+                You can also replace the content that spans across several lines.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about the Find and Replace functionality can be found in this
+        <a href="https://help.syncfusion.com/file-formats/presentation/working-with-find-and-replace" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Explore ASP.NET Core PowerPoint Library demo to search and replace text in slides. Update content in PPTX presentations while preserving formatting and styles." />
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Find and Replace"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Find and Replace demo helps search and replace text in PPTX slides while preserving formatting and styles efficiently."",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/findandreplace"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Find and Replace – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/findandreplace"",
+    ""description"": ""Demo page showcasing how to search and replace text in PPTX slides while preserving formatting using Syncfusion's PowerPoint library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""PowerPoint"",""item"": ""https://document.syncfusion.com/demos/powerpoint/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Find and Replace"",""item"": ""https://document.syncfusion.com/demos/powerpoint/findandreplace""}
+    ]
+}")
+</script>
+}
+@section Title{
+    <title>ASP.NET Core PowerPoint Library – Find and Replace Demo | Syncfusion</title>
+                }
+@section Header{
+    <h1 class='sb-sample-text'>ASP.NET Core PowerPoint Library – Find and Replace Text Example</h1>
+                }

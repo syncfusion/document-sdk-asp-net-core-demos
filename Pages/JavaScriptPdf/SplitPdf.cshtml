@@ -1,0 +1,239 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.SplitPdf
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Split PDF : Syncfusion"; }
+
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', function () {
+    const DEFAULT_PDF_NAME = "SplitPDF.pdf";
+    const fileInput        = document.getElementById("fileUpload");
+    const fileNameSpan     = document.getElementById("fileName");
+    const fixedRangeRadio  = document.getElementById("fixedRange");
+    const fileCountRadio   = document.getElementById("fileCount");
+    const pageCountRadio   = document.getElementById("pageCount");
+    const rangeSection     = document.getElementById('rangeSection');
+    const fileCountSection = document.getElementById('fileCountSection');
+    const pageCountSection = document.getElementById('pageCountSection');
+    function updateVisibility() {
+      const selected = document.querySelector('input[name="splitOption"]:checked')?.value;
+      rangeSection.style.display     = (selected === 'fixed')     ? 'block' : 'none';
+      fileCountSection.style.display = (selected === 'fileCount') ? 'block' : 'none';
+      pageCountSection.style.display = (selected === 'pageCount') ? 'block' : 'none';
+    }
+    fixedRangeRadio.addEventListener('change', updateVisibility);
+    fileCountRadio.addEventListener('change', updateVisibility);
+    pageCountRadio.addEventListener('change', updateVisibility);
+    updateVisibility();
+    fileNameSpan.textContent = DEFAULT_PDF_NAME;
+    fileInput.addEventListener("change", () => {
+      const name = fileInput.files?.[0]?.name || DEFAULT_PDF_NAME;
+      fileNameSpan.textContent = name;
+    });
+    function getInputPdfBytes() {
+      const selectedFile = fileInput?.files?.[0];
+      if (selectedFile) {
+        return selectedFile.arrayBuffer().then(buf => new Uint8Array(buf));
+      }
+      if (typeof readFromPdfResources === 'function') {
+        return Promise.resolve(readFromPdfResources(DEFAULT_PDF_NAME))
+          .then(raw => {
+          const bytes = new Uint8Array(raw);
+          if (bytes && bytes.length > 0) return bytes;
+          throw new Error('Loaded resource is empty.');
+        });
+      }
+      return Promise.reject(new Error(`No input PDF: no file selected and resource "${DEFAULT_PDF_NAME}" unavailable.`));
+    }
+    function buildRangesForFileCount(totalPages, numberOfFiles) {
+      const ranges = [];
+      const pagesPerFile = Math.ceil(totalPages / Math.max(1, numberOfFiles));
+      let start = 0;
+      while (start < totalPages) {
+          const end = Math.min(start + pagesPerFile - 1, totalPages - 1);
+          ranges.push([start, end]);
+          start = end + 1;
+      }
+      return ranges;
+    }
+    function splitPdf() {
+      getInputPdfBytes()
+      .then(function (pdfBytes) {
+        // Create an document instance
+        const pdf = new ej.pdf.PdfDocument(pdfBytes);
+        // Hook into the split event to handle each produced PDF part
+        pdf.splitEvent = function (sender, args) {
+          // Construct a PdfDocument from the emitted part's bytes 
+          const splitPdf = new ej.pdf.PdfDocument(args.pdfData);
+          // Save and download the document.
+          splitPdf.save(`SplittedDoc_${args.index}.pdf`);
+          // Destory the document instance
+          splitPdf.destroy();
+        };
+        // Get the total page count of the source document
+        const total = pdf.pageCount || 0;
+        if (fixedRangeRadio.checked) {
+          const fromEl = document.getElementById("fromPage");
+          const toEl   = document.getElementById("toPage");
+          const from   = parseInt(fromEl?.value ?? "1", 10);
+          const to     = parseInt(toEl?.value ?? "1", 10);
+          if (isNaN(from) || isNaN(to) || from < 1 || to < from || to > total) {
+            alert("Please enter a valid page range from 1 to 5.");
+            return;
+          }
+          const toClamped  = Math.min(to, total);
+          const startIndex = from - 1;
+          const endIndex   = toClamped - 1;
+          // Split the document by the specific inclusive page range
+          pdf.splitByPageRanges([[startIndex, endIndex]]);
+        } else if (fileCountRadio.checked) {
+          const numberOfFiles = Math.max(1, parseInt(document.getElementById("fileCountInput")?.value ?? "2", 10));
+          const ranges = buildRangesForFileCount(total, numberOfFiles);
+          // Split the document using the computed page ranges
+          pdf.splitByPageRanges(ranges);
+        } else if (pageCountRadio.checked) {
+          const pagesPerFile = Math.max(1, parseInt(document.getElementById("pagesPerFileInput")?.value ?? "1", 10));
+          // Split the document into parts each containing 'pagesPerFile' pages
+          pdf.splitByFixedNumber(pagesPerFile);
+        }
+        //Destroy the document instance
+        pdf.destroy();
+      })
+      .catch(function (err) {
+        console.error(err);
+        alert(err?.message || 'Failed to split PDF.');
+      });
+    }
+    const splitBtn = document.getElementById("splitBtn");
+    splitBtn.addEventListener('click', splitPdf);
+    // --- EJ2 NumericTextBox + Button initialization ---
+    try {
+      // NumericTextBox for From/To (enforce integers, match 120px width)
+      if (window.ej && ej.inputs && ej.inputs.NumericTextBox) {
+        new ej.inputs.NumericTextBox({ min: 1, step: 1, format: 'n0', width: '120px', placeholder: 'From' }, '#fromPage');
+        new ej.inputs.NumericTextBox({ min: 1, step: 1, format: 'n0', width: '120px', placeholder: 'To'   }, '#toPage');
+        // NumericTextBox for File Count and Pages per File
+        new ej.inputs.NumericTextBox({ min: 1, step: 1, format: 'n0', width: '120px', placeholder: 'Files' }, '#fileCountInput');
+        new ej.inputs.NumericTextBox({ min: 1, step: 1, format: 'n0', width: '120px', placeholder: 'Pages' }, '#pagesPerFileInput');
+      }
+      // Upgrade the Split button (keeps existing click handler added above)
+      if (window.ej && ej.buttons && ej.buttons.Button) {
+        new ej.buttons.Button({}, '#splitBtn');
+      }
+    } catch (e) {
+      // Safe-guard: ignore if EJ2 bundles are not yet loaded
+    }
+  });
+</script>
+@section ControlsSection{
+<style>
+  .control-section { font-size: 14px; padding: 15px; }
+  .pdf-container { display: flex; flex-direction: column; gap: 20px; max-width: none; }
+  .file-upload { display: flex; align-items: center; gap: 12px; }
+  .file-upload input[type="file"] {
+    position: absolute !important; left: -9999px !important; width: 0 !important; height: 0 !important; opacity: 0 !important;
+  }
+  .radio-group { display: flex; align-items: center; gap: 28px; margin-top: 8px; }
+  .radio-option { display: inline-flex; align-items: center; gap: 10px; line-height: 1.2; white-space: nowrap; }
+  .radio-option input[type="radio"] { margin: 0; vertical-align: middle; }
+  .pdf-container label { display: block; margin-bottom: 5px; }
+  .range-group, .filecount-group, .pagecount-group { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .range-group input, .filecount-group input, .pagecount-group input { width: 120px; }
+  .actions { margin-top: 1px; }
+  .action.e-btn { width: 150px; text-transform: capitalize; }
+  .file-name { color: #6b7280; }
+  .intro-line {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+    max-width: 100%;
+  }
+  .split-label {
+    margin-bottom: 20px;
+  }
+</style>
+<div class="control-section">
+  <div class="pdf-container">
+    <!-- File -->
+    <div class="file-upload">
+      <input type="file" id="fileUpload" accept=".pdf,application/pdf" />
+      <label for="fileUpload" class="e-btn"
+       style="
+           padding: 6px 14px;
+           border-radius: 4px;
+           display: inline-flex;
+           align-items: center;
+           justify-content: center;">Choose File
+     </label>
+      <span id="fileName" class="file-name">SplitPDF.pdf</span>
+    </div>
+    <div>
+      <label class="split-label" style="margin-bottom:20px; display:block;">Select the below options to split by:</label>
+      <div class="radio-group" role="radiogroup" aria-label="Split options">
+        <label class="radio-option">
+          <input type="radio" id="fixedRange" name="splitOption" value="fixed" checked>
+          Fixed Range
+        </label>
+        <label class="radio-option">
+          <input type="radio" id="fileCount" name="splitOption" value="fileCount">
+          File Count
+        </label>
+        <label class="radio-option">
+          <input type="radio" id="pageCount" name="splitOption" value="pageCount">
+          Page Count
+        </label>
+      </div>
+    </div>
+    <div id="fileCountSection" style="display:none;">
+      <label for="fileCountInput"><strong>Number of files</strong></label>
+      <div class="filecount-group">
+        <input type="text" id="fileCountInput" value="1" min="1" inputmode="numeric" />
+      </div>
+    </div>
+    <div id="pageCountSection" style="display:none;">
+      <label for="pagesPerFileInput"><strong>Pages per file</strong></label>
+      <div class="pagecount-group">
+        <input type="text" id="pagesPerFileInput" value="1" min="1" inputmode="numeric" />
+      </div>
+    </div>
+    <div id="rangeSection" style="display:none;">
+      <label class="split-label" style="margin-bottom:20px; display:block;">Enter page ranges to split:</label>
+      <div class="range-group">
+          <label for="fromPage">From</label>
+          <!-- Use text here to avoid the browser native spinner; EJ2 NumericTextBox provides its own spinner -->
+          <input type="text" id="fromPage" value="1" min="1" inputmode="numeric" />
+          <label for="toPage">To</label>
+          <input type="text" id="toPage" value="1" min="1" inputmode="numeric" />
+      </div>
+    </div>
+      <p>
+        Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+        that Adobe Reader or its equivalent is required to view the resultant document.
+      </p>
+    <div class="actions">
+      <button id="splitBtn" class="e-btn" style="width: 150px; type="button">Split PDF</button>
+    </div>
+  </div>
+</div>
+}
+@section ActionDescription{
+    <p>
+        This sample demonstrates how to split the pages of a PDF into multiple PDF documents.
+    </p>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates the Split PDF in JavaScript PDF Library. Explore here for more details."/>
+}
+@section Description{
+    <p>
+        This feature will be used to split the necessary pages from the PDF document, divide a large-sized PDF into smaller ones. More information about the split PDF documents can be found in this documentation <a
+                href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/split-documents" style="text-decoration: none;">section</a>.
+    </P>
+}
+@section Title{
+    <title>JavaScript PDF Library - Split PDF Example - Syncfusion Demos </title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Split PDF in JavaScript PDF Library</h1>
+}

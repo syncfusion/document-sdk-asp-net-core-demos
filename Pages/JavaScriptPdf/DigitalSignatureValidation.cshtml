@@ -1,0 +1,290 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.DigitalSignatureValidation
+
+@using Syncfusion.EJ2
+
+@{ ViewData["Title"] = "JavaScript PDF Library : Digital Signature Validation : Syncfusion"; }
+@{ var Title = "JavaScript PDF Library : Digital Signature Validation : Syncfusion"; }
+
+<style>
+    .tablediv {
+        font-size: 14px;
+    }
+
+    .rowdiv {
+        display: block;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .loading {
+        display: none;
+        margin-top: 10px;
+        color: #0078d4;
+    }
+
+    .error {
+        color: #d13438;
+        margin-top: 10px;
+    }
+    #resultTextArea {
+        height: 225px;
+        width: 850px;
+    }
+</style>
+
+<script type="text/javascript">
+    // --- Configuration Constants ---
+    // URLs for PDF and certificate resources from Syncfusion CDN
+    const inputUrls = {
+        signedPdfFile: 'https://document.syncfusion.com/content/pdf-resources/digital-signature.pdf',
+        rootCertFile: 'https://document.syncfusion.com/content/pdf-resources/Root.cer',
+        intermediate0CertFile: 'https://document.syncfusion.com/content/pdf-resources/Intermediate0.cer',
+        intermediate1CertFile: 'https://document.syncfusion.com/content/pdf-resources/Intermediate1.cer'
+    }
+
+    // --- Enum-to-String Mapping ---
+    // Maps numeric enum values to readable string names for output
+    const statusNames = { 0: 'Invalid', 1: 'Valid', 2: 'Unknown' };
+    const digestNames = { 0: 'SHA1', 1: 'SHA256', 2: 'SHA384', 3: 'SHA512', 4: 'RIPEMD160' };
+    const revocationNames = { 0: 'None', 1: 'Good', 2: 'Unknown', 3: 'Revoked' };
+
+    // --- DOM Element References ---
+    // These will be initialized in the initializeEventHandlers function
+    let validateBtn;
+    let resultTextArea;
+    let errorMsg;
+
+    // --- Initialization ---
+    // Wire up event handlers on document ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeEventHandlers);
+    } else {
+        initializeEventHandlers();
+    }
+
+    function initializeEventHandlers() {
+        // Cache references to form elements after DOM is ready
+        validateBtn = document.getElementById('validateBtn');
+        resultTextArea = document.getElementById('resultTextArea');
+        errorMsg = document.getElementById('errorMsg');
+
+        // Wire up button click handler
+        if (validateBtn) {
+            validateBtn.onclick = validateSignature;
+        }
+    }
+
+    // --- Helper Function: Read PDF from Resources ---
+    // Fetches PDF data from remote URL and converts to Uint8Array format
+    async function readFromPdfResources(url) {
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch PDF: ${response.status} ${response.statusText}`);
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        return new Uint8Array(arrayBuffer);
+    }
+
+    // --- Load Certificate Data ---
+    // Fetches certificate data from PDF resources using the global helper function
+    async function loadCertificateData(certFileName) {
+        try {
+            const arrayBuffer = await readFromPdfResources(certFileName);
+            return new Uint8Array(arrayBuffer);
+        } catch (error) {
+            throw new Error(`Failed to load certificate: ${certFileName} - ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    }
+
+    // --- Load PDF Document ---
+    // Fetches PDF document from PDF resources and returns as PdfDocument instance
+    async function loadPdfDocument(pdfFileName) {
+        try {
+            const uint8Array = await readFromPdfResources(pdfFileName);
+            return new ej.pdf.PdfDocument(uint8Array);
+        } catch (error) {
+            throw new Error(`Failed to load PDF: ${pdfFileName} - ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+    }
+
+    // --- Format Date as .NET Format ---
+    // Converts Date object to format: M/d/yyyy h:mm:ss tt (e.g. "2/3/2021 12:34:41 PM")
+    // Uses UTC getters so output matches stored UTC value regardless of local timezone
+    function formatDate(d) {
+        if (!d || !(d instanceof Date) || isNaN(d.getTime())) {
+            return 'undefined';
+        }
+        const month = d.getUTCMonth() + 1;
+        const day = d.getUTCDate();
+        const year = d.getUTCFullYear();
+        let hours = d.getUTCHours();
+        const minutes = d.getUTCMinutes() < 10 ? '0' + d.getUTCMinutes() : d.getUTCMinutes().toString();
+        const seconds = d.getUTCSeconds() < 10 ? '0' + d.getUTCSeconds() : d.getUTCSeconds().toString();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        return `${month}/${day}/${year} ${hours}:${minutes}:${seconds} ${ampm}`;
+    }
+
+    // --- Main Validation Function ---
+    // Validates digital signatures in the PDF document and displays results
+    async function validateSignature() {
+        // Clear previous results
+        if (resultTextArea) resultTextArea.value = '';
+        if (errorMsg) errorMsg.textContent = '';
+        if (validateBtn) validateBtn.disabled = true;
+
+        try {
+            // --- Load Resources ---
+            // Load the signed PDF document
+            const loaded = await loadPdfDocument(inputUrls.signedPdfFile);
+
+            // Retrieve the first signature field from the document
+            const signature = loaded.form.fieldAt(0);
+
+            // Load trusted root and intermediate certificates for validation chain
+            const rootBytes = await loadCertificateData(inputUrls.rootCertFile);
+            const int0Bytes = await loadCertificateData(inputUrls.intermediate0CertFile);
+            const int1Bytes = await loadCertificateData(inputUrls.intermediate1CertFile);
+
+            // --- Validate Signature ---
+            // Validate the signature using the trusted certificate collection
+            // Uses both OCSP and CRL revocation checking
+            const result = signature.validateSignature({
+                trustedCertificates: [rootBytes, int0Bytes, int1Bytes],
+                revocationValidationType: ej.pdf.RevocationType.ocspAndCrl
+            });
+
+            // --- Build Output ---
+            // Format validation results matching .NET output format
+            let output = '';
+            output += `Signature is ${statusNames[result.signatureStatus] ?? result.signatureStatus}\n`;
+            output += '----------Validation Summary----------\n';
+
+            // Check if document has been modified since signing
+            if (result.isDocumentModified) {
+                output += 'The document has been altered or corrupted since the signature was applied.\n';
+            } else {
+                output += 'The document has not been modified since the signature was applied.\n';
+            }
+
+            // --- Extract Signature Certificate Details ---
+            // Use the leaf signer certificate from signerCertificates array
+            const leafCert = result.signerCertificates && result.signerCertificates.length > 0
+                ? result.signerCertificates[0].certificate : null;
+
+            if (leafCert) {
+                output += `Digitally signed by ${leafCert.issuerSimpleName}\n`;
+                output += `Valid From : ${formatDate(leafCert.validFrom)}\n`;
+                output += `Valid To : ${formatDate(leafCert.validTo)}\n`;
+            }
+
+            output += `Signature Algorithm : ${result.signatureAlgorithm}\n`;
+            output += `Hash Algorithm : ${digestNames[result.digestAlgorithm] ?? result.digestAlgorithm}\n`;
+
+            // --- Add Revocation Information ---
+            // Display OCSP status and detailed revocation information
+            const ocspStatus = result.revocationResult ? result.revocationResult.ocspRevocationStatus : 0;
+            output += `OCSP revocation status : ${revocationNames[ocspStatus] ?? ocspStatus}\n`;
+            output += '\n--------Revocation Information---------\n\n';
+
+            // Iterate through signer certificates for OCSP/CRL details
+            if (result.signerCertificates) {
+                for (const signerCertificate of result.signerCertificates) {
+                    // Process OCSP certificate information
+                    if (signerCertificate.ocspCertificate) {
+                        output += '------------OCSP Certificate-------------\n\n';
+                        for (const item of signerCertificate.ocspCertificate.certificates) {
+                            output += `The OCSP Response was signed by ${item.subject}\n`;
+                        }
+                        output += `Is Embedded: ${signerCertificate.ocspCertificate.isEmbedded}\n`;
+                        output += `ValidFrom: ${formatDate(signerCertificate.ocspCertificate.validFrom)}\n`;
+                        output += `ValidTo: ${formatDate(signerCertificate.ocspCertificate.validTo)}\n\n`;
+                        continue;
+                    }
+
+                    // Process CRL certificate information
+                    if (signerCertificate.crlCertificate) {
+                        output += '------------CRL Certificate--------------\n\n';
+                        for (const item of signerCertificate.crlCertificate.certificates) {
+                            output += `The CRL was signed by ${item.subject}\n`;
+                        }
+                        output += `Is Embedded: ${signerCertificate.crlCertificate.isEmbedded}\n`;
+                        output += `ValidFrom: ${formatDate(signerCertificate.crlCertificate.validFrom)}\n`;
+                        output += `ValidTo: ${formatDate(signerCertificate.crlCertificate.validTo)}\n`;
+                        break;
+                    }
+                }
+            }
+
+            // Display the complete validation results in textarea
+            if (resultTextArea) resultTextArea.value = output;
+        } catch (error) {
+            // Handle and display any errors that occur during validation
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+            if (errorMsg) errorMsg.textContent = `Error: ${errorMessage}`;
+            console.error('Validation failed:', error);
+        } finally {
+            // Re-enable button after validation completes
+            if (validateBtn) validateBtn.disabled = false;
+        }
+    }
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size: 14px">
+            <span class="rowdiv">
+                Click the button to validate the digital signature using JavaScript PDF Library.
+            </span>
+        </div>
+        <div class="tablediv" style="font-size: 14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table style="width: 100%">
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <button type="button" class="e-btn" id="validateBtn">
+                                    Validate Signature
+                                </button>
+                                <div class="error" id="errorMsg"></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <br />
+        <textarea class="e-input" id="resultTextArea" readonly></textarea>
+    </div>
+}
+
+@section ActionDescription{
+    <div id="action-description">
+        <p>This sample demonstrates how to validate the digital signatures in existing PDF document.</p>
+    </div>
+}
+
+@section Meta{
+    <meta name="description" content="This example demonstrates the Digital Signature Validation in JavaScript PDF Library. Explore here for more details." />
+}
+
+@section Description{
+    <div id="description">
+        <p>
+            This feature can be used to validate the digital signatures in an existing PDF document. More information about digital signature can be found in this documentation <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/digitalsignature" style="text-decoration: none;">section</a>.
+        </p>
+    </div>
+}
+
+@section Title{
+    <title>JavaScript PDF Library - Digital Signature Validation Example - Syncfusion Demos</title>
+}
+
+@section Header{
+    <h1 class='sb-sample-text'>Digital Signature Validation Example in JavaScript PDF Library</h1>
+}

@@ -1,0 +1,144 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.Shapes
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Shapes : Syncfusion"; }
+
+<script type="text/javascript">
+    function createPdf() {
+        // Create a new PDF document
+        var doc = new ej.pdf.PdfDocument();
+        // Add a new PDF page
+        var page = doc.addPage();
+        // Access page graphics
+        var g = page.graphics;
+        // Fonts
+        var headerFont = doc.embedFont(ej.pdf.PdfFontFamily.helvetica, 14, ej.pdf.PdfFontStyle.bold);
+        // Pens
+        var darkGreenPen = new ej.pdf.PdfPen({ r: 0, g: 100, b: 0 }, 11);
+        var blackPen = new ej.pdf.PdfPen({ r: 0, g: 0, b: 0 }, 1);
+        var brownPen = new ej.pdf.PdfPen({ r: 165, g: 42, b: 42 }, 11);
+        var brownPen2 = new ej.pdf.PdfPen({ r: 165, g: 42, b: 42 }, 1);
+        var bluePen = new ej.pdf.PdfPen({ r: 0, g: 0, b: 255 }, 1);
+        // Brushes
+        var greenBrush = new ej.pdf.PdfBrush({ r: 0, g: 128, b: 0 });
+        var textBrush = new ej.pdf.PdfBrush({ r: 0, g: 0, b: 139 });
+        var brownBrush = new ej.pdf.PdfBrush({ r: 165, g: 42, b: 42 });
+        var darkGreenBrush = new ej.pdf.PdfBrush({ r: 0, g: 100, b: 0 });
+        var grayBrush = new ej.pdf.PdfBrush({ r: 128, g: 128, b: 128 });
+        // Draw shapes
+        var pointNum = 16;
+        var radius = 100;
+        var center = { x: 140, y: 140 };
+        // Draw polygon
+        var polygonPoints = makeRegularPolygon(center.x, center.y, radius, pointNum);
+        g.drawString('Polygon', headerFont, { x: 50, y: 0, width: 100, height: 100 }, textBrush);
+        g.drawPolygon(polygonPoints, brownPen, greenBrush);
+        // Draw pie
+        let rect = { x: 20, y: 280, width: 200, height: 200 };
+        g.drawString('Pie shape', headerFont, { x: 50, y: 250, width: 100, height: 100 }, textBrush);
+        g.drawPie(rect, 180, 60, brownPen, greenBrush);
+        g.drawPie(rect, 360 - 60, 60, brownPen, greenBrush);
+        g.drawPie(rect, 60, 60, brownPen, greenBrush);
+        g.drawString('Arcs', headerFont, { x: 330, y: 0, width: 100, height: 100 }, textBrush);
+        // Draw arc
+        rect = { x: 310, y: 40, width: 200, height: 200 };
+        g.drawArc(rect, 0, 90, brownPen);
+        g.drawArc({ x: rect.x - 10, y: rect.y, width: rect.width, height: rect.height }, 90, 90, darkGreenPen);
+        g.drawArc({ x: rect.x - 10, y: rect.y - 10, width: rect.width, height: rect.height }, 180, 90, brownPen);
+        g.drawArc({ x: rect.x, y: rect.y - 10, width: rect.width, height: rect.height }, 270, 90, darkGreenPen);
+        // Draw rectangle
+        rect = { x: 310, y: 280, width: 200, height: 100 };
+        g.drawString('Simple Rectangle', headerFont, { x: 310, y: 255, width: 150, height: 100 }, textBrush);
+        g.drawRectangle(rect, brownPen, greenBrush);
+        // Draw rectangle with pagination
+        g.drawString('Shape with pagination', headerFont, { x: 300, y: 390, width: 200, height: 100 }, textBrush);
+        g.drawEllipse({ x: 300, y: 450, width: 160, height: 1100 }, brownBrush);
+        g.drawEllipse({ x: 320, y: 480, width: 160, height: 1100 }, greenBrush);
+        let page2 = doc.addPage();
+        let g2 = page2.graphics;
+        g2.drawEllipse({ x: 300, y: -480, width: 160, height: 1100 }, brownBrush);
+        g2.drawEllipse({ x: 320, y: -450, width: 160, height: 1100 }, greenBrush);
+        // Draw transparent rectangles
+        g2.drawString('Transparent Rectangles', headerFont, { x: 50, y: 80, width: 200, height: 100 }, textBrush);
+        let r = { x: 10, y: 150, width: 100, height: 100 };
+        g2.drawRectangle(r, blackPen, darkGreenBrush);
+        r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
+        g2.setTransparency(0.7);
+        g2.drawRectangle(r, brownPen2, brownBrush);
+        r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
+        g2.setTransparency(0.5);
+        g2.drawRectangle(r, brownPen2, darkGreenBrush);
+        r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
+        g2.setTransparency(0.25);
+        g2.drawRectangle(r, bluePen, grayBrush);
+        r = { x: r.x + 20, y: r.y + 20, width: r.width, height: r.height };
+        g2.setTransparency(0.1);
+        g2.drawRectangle(r, blackPen, greenBrush);
+        // Save and download the PDF
+        doc.save('Shapes.pdf');
+        // Destroy the PDF objects
+        doc.destroy();
+      }
+      // Helper function to get polygon points
+      function makeRegularPolygon(cx, cy, r, pointNum) {
+        var pts = [];
+        var f = ((360.0 / pointNum) * Math.PI) / 180.0;
+        for (var i = 0; i < pointNum; i++) {
+          var theta = i * f;
+          pts.push({
+            x: Math.cos(theta) * r + cx,
+            y: Math.sin(theta) * r + cy,
+          });
+        }
+        return pts;
+      }
+</script>
+
+@section ControlsSection{
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <button id="normalbtn" class="e-btn" onclick="createPdf()" style="width: 150px; text-transform:capitalize">Generate PDF</button>
+                            </td>
+                        </tr>
+                    </table>
+                    </div>
+            </div>
+        </div>
+    </div>
+}
+@section ActionDescription {
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates drawing of <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/shapes" style="text-decoration: none;">shapes</a> such as Ellipse, Arcs, Polygon, Pie, and Rectangle in the PDF document.
+    </div>
+}
+@section Meta {
+    <meta name="description" content="This example demonstrates the Drawing Shapes in JavaScript PDF Library. Explore here for more details." />
+}
+@section Description {
+    <div id="description" style="margin-top: 10px">
+        <p>This feature allows you to render and customize shapes within specified bounds. More information about shapes
+            drawing can be found in this documentation <a
+                href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/shapes" style="text-decoration: none;">section</a>.
+        </p>
+    </div>
+}
+@section Title {
+    <title>JavaScript PDF Library - Shapes Example - Syncfusion Demos </title>
+}
+@section Header {
+    <h1 class='sb-sample-text'>Shapes Example using JavaScript PDF Library</h1>
+}

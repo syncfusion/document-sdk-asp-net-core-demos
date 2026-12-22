@@ -1,0 +1,46 @@
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc;
+using Syncfusion.Pdf;
+using Syncfusion.Pdf.Graphics;
+using Syncfusion.Drawing;
+
+namespace EJ2CoreSampleBrowser.Pages.Pdf;
+
+public class HelloWorld : PageModel
+{
+    public void OnGet()
+    {
+        
+    }
+    PdfDocument document;
+    public ActionResult OnPost(string Browser)
+    {
+        //Create a document 
+        document = new PdfDocument();
+        //Add a page
+        PdfPage page = document.Pages.Add();
+
+        //Create Pdf graphics for the page
+        PdfGraphics g = page.Graphics;
+
+        //Create a solid brush
+        PdfBrush brush = new PdfSolidBrush(new PdfColor(0, 0, 0));
+
+        //Set the font
+        PdfFont font = new PdfStandardFont(PdfFontFamily.Helvetica, 36);
+
+        //Draw the text
+        g.DrawString("Hello world!", font, brush, new PointF(20, 20));
+
+        //Saving the PDF to the MemoryStream
+        MemoryStream ms = new MemoryStream();
+        document.Save(ms);
+        //If the position is not set to '0' then the PDF will be empty.
+        ms.Position = 0;
+
+        //Download the PDF document in the browser.
+        FileStreamResult fileStreamResult = new FileStreamResult(ms, "application/pdf");
+        fileStreamResult.FileDownloadName = "Sample.pdf";
+        return fileStreamResult;
+    }
+}

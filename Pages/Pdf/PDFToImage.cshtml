@@ -1,0 +1,121 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Pdf.PDFToImage
+
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            var Title = "    PdfToImageConverter : PDF To Image : Syncfusion";
+        }
+
+        @{
+            Html.BeginForm("pdftoimage", "pdf", FormMethod.Post, new { enctype = "multipart/form-data" });
+
+            {
+
+                <div class="tablediv" style="font-size:14px">
+                    <div class="rowdiv">
+                        <text>
+                            Click the button to view the resultant image converted from the first page of the PDF document using PdfToImageConverter.
+                        </text>
+                        <br />
+                        <br />
+                        <text>Select PDF Document</text>
+                        <br />
+                        <br />
+                        <input type="button" class="e-btn" value="Choose File" onclick="openPagePDFToImage()">
+                        <span id="fileNameBoxPDFToImage"> No file chosen </span>
+                        <input type="file" id="fileUploadPDFToImage" name="file" accept="application/pdf" style="display:block;visibility:hidden;width:0;height:0;" /> <br />
+                    </div>
+                    <div class="rowdiv">
+                        <div class="celldiv">
+                            <input class="e-btn" type="submit" value="Convert to Image" name="button" style="width:170px; text-transform:capitalize" id="convertButton" disabled/>
+                        </div>
+                        <br />
+                        <div class="text-danger">
+                            @Model.Message
+                        </div>
+                    </div>
+                </div>
+
+                Html.EndForm();
+            }
+        }
+    </div>
+    <script>
+        function openPagePDFToImage() {
+            document.getElementById('fileUploadPDFToImage').click();
+            document.getElementById('fileUploadPDFToImage').addEventListener('change', readFilePDFToImage, false);
+        }
+        function readFilePDFToImage() {
+            var el = document.getElementById('fileUploadPDFToImage');
+            var btn = document.getElementById('convertButton');
+            if (el && btn) {
+                btn.disabled = el.files.length === 0 || !el.files[0].name.toLowerCase().endsWith('.pdf');
+                if (el.files.length > 0) document.getElementById('fileNameBoxPDFToImage').textContent = el.files[0].name;
+            }
+        }
+    </script>
+}
+@section ActionDescription{
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates how to convert a PDF document to an image using the PdfToImageConverter. It supports customization in image conversion, such as setting a transparent background and removing annotations for a specific page or range of pages.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Syncfusion’s PDF to Image demo. Convert PDF pages to images programmatically in ASP.NET Core using PdfToImageConverter with high-quality output." />
+
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "SoftwareApplication",
+        "name": "PDF to Image",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "description": "Syncfusion’s PDF to Image demo for converting PDF pages into high-quality images programmatically in ASP.NET Core.",
+        "url": "https://document.syncfusion.com/demos/pdf/pdftoimage",
+        "publisher": {
+        "@@type": "Organization",
+        "name": "Syncfusion",
+        "url": "https://www.syncfusion.com"
+        }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "WebPage",
+        "name": "PDF to Image – Demo",
+        "url": "https://document.syncfusion.com/demos/pdf/pdftoimage",
+        "description": "Demo page showcasing how to convert PDF pages into images using Syncfusion PDF library.",
+        "isPartOf": {
+        "@@type": "WebSite",
+        "name": "Syncfusion Document Solutions",
+        "url": "https://document.syncfusion.com/"
+        }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "BreadcrumbList",
+        "itemListElement": [
+        {"@@type": "ListItem","position": 1,"name": "Document Solutions","item": "https://document.syncfusion.com/"},
+        {"@@type": "ListItem","position": 2,"name": "PDF","item": "https://document.syncfusion.com/demos/pdf/"},
+        {"@@type": "ListItem","position": 3,"name": "PDF to Image","item": "https://document.syncfusion.com/demos/pdf/pdftoimage"}
+        ]
+    }
+    </script>
+}
+@section Description{
+    <div id="description" style="margin-top: 10px">
+        More information about the PDF to Image conversion using the PdfToImageConverter can be found in this documentation <a href="https://help.syncfusion.com/file-formats/pdf-to-image">section.</a>
+    </div>
+}
+@section Title{
+    <title>PDF to Image – Convert PDF Pages to Images in ASP.NET Core | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>PDF to Image – Convert PDF Pages to Image Format</h1>
+}

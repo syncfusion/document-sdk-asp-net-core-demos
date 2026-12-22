@@ -1,0 +1,114 @@
+@model EJ2CoreSampleBrowser.Models.FindTextMessage
+@section ControlsSection{
+    <div class="control-section">
+        
+        <form id="findTextForm" enctype="multipart/form-data" data-url="@Url.Action("FindTextJson", "Pdf")" onsubmit="submitFindText(event)">
+            <div class="tablediv" style="font-size:14px">
+                <text class="rowdiv">
+                    Click the button to find a text from the PDF document using Essential PDF.
+                </text>
+            </div>
+            <div class="tablediv" style="font-size:14px">
+                <div class="rowdiv">
+                        <br />
+                        <p>Choose a PDF file to perform find text</p>
+                        <div>
+                            <table width="100%">
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <input type="button" class="e-btn" value="Choose File" onclick="openPage()">
+                                            <span id="fileNameBox"> PDF Succinctly.pdf </span>
+                                            <input type="file" name="file" id="fileUpload" accept="application/pdf" style="display:block;visibility:hidden;width:0;height:0;" />
+                                       </div>
+                                        <div style="padding-top:7px; font-size:14px">
+                                            <text for="page index">Enter the text to search in the PDF</text>
+                                            <input type="text" class="e-input" name="findText" id="findText" style="margin-left: 12px ; width:150px" value="PDF" />
+                                        </div>
+                                        <br />
+                                       <input type="submit" class="e-btn" value="find Text" style="width: 150px; text-transform:capitalize" />
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    
+                </div>
+            </div>
+
+        </form>
+        <br />
+        <text for="Message">Find Text Results:</text>
+        @Html.TextAreaFor(s => s.Message, 1, 1, new { @class = "e-input", @style = "width:100%; height:95px", @readonly = "readonly" })
+        <br />
+
+        
+        <div id="findTextError" class="text-danger" role="alert"></div>
+
+    </div>
+
+    <script>
+        async function submitFindText(event) {
+            event.preventDefault();
+
+            var form = event.currentTarget;
+            var result = document.getElementById('Message');
+            var error = document.getElementById('findTextError');
+            var submitButton = form.querySelector('input[type="submit"]');
+            error.textContent = '';
+            submitButton.disabled = true;
+
+            try {
+                var response = await fetch(form.dataset.url, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }
+                });
+                var payload;
+                try {
+                    payload = await response.json();
+                } catch {
+                    throw new Error('The PDF search returned an invalid response.');
+                }
+                var message = payload.message && (payload.message.message || payload.message.Message);
+
+                if (!response.ok) {
+                    throw new Error(message || 'The PDF search could not be completed.');
+                }
+
+                result.value = message || '';
+            } catch (requestError) {
+                result.value = '';
+                error.textContent = requestError.message || 'The PDF search could not be completed.';
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        function openPage() {
+            document.getElementById('fileUpload').click();
+            document.getElementById('fileUpload').addEventListener('change', readFile, false);
+        }
+        function readFile(evt) {
+            var upoadedFiles = evt.target.files;
+
+            if (upoadedFiles.length > 0) {
+                document.getElementById('fileNameBox').textContent = upoadedFiles[0].name;
+            }
+        }
+    </script>
+}
+@section Description{
+    <div id="description" style="margin-top: 10px">
+        This feature can be used to locate specific text within a PDF document and retrieve its page number and position coordinates. It is useful for text highlighting, content searching, annotation, redaction, and other document-processing tasks. More information about the text search functionality can be found in this documentation <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/net/working-with-text-extraction#find-text">section.</a>
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="This example demonstrates the Find Text in ASP.NET Core PDF library. Explore here for more details."/>
+                }
+@section Title{
+                    <title>ASP.NET Core PDF library - Find Text Example - Syncfusion Demos </title> 
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>Example of Find Text in ASP.NET Core PDF Library</h1>
+                }

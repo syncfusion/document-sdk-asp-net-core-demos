@@ -1,0 +1,100 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.PowerPoint.Image
+
+@using Syncfusion.EJ2
+@{ var Title = "Essential Presentation (Presentation) : Image : Syncfusion"; }
+
+@section ActionDescription{
+    This sample demonstrates how to add and format images in PowerPoint Presentation using <a href="https://www.syncfusion.com/document-sdk/net-powerpoint-library">.NET PowerPoint Library</a> (Presentation).
+}
+
+@section Description{
+    <div>
+    The <a href="https://www.syncfusion.com/document-sdk/net-powerpoint-library">.NET PowerPoint Library</a> (Presentation) allows you to insert images into the presentation at the desired location.
+    <ul>
+            <li>Format images by resizing to the required size.</li>
+            <li>Crop the images with desired offsets.</li>
+            <li>Add alternate text to images.</li>
+    </ul>
+    </div>
+    <br />
+    <div>
+        More information about image support can be found in this <a href="https://help.syncfusion.com/file-formats/presentation/working-with-images" aria-label="Documentation" >Documentation</a> section.
+    </div>
+    <br />
+}
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("image", "powerpoint", FormMethod.Post);
+            {
+                <div class="rowdiv" style="margin-top: 10px;font-size:14px">
+                    <p style="font-weight:normal">
+                        Click the button to view the generated PowerPoint presentation. Please note that a PowerPoint-compatible viewer is required to open and view the PowerPoint presentation file.
+                    </p>
+                </div>
+                <br />
+                <div class="rowdiv">
+                    <div class="celldiv">
+                        <input id="createbtn" class="e-btn" type="submit" name="button" value="Create Presentation" style="text-transform:capitalize" />
+                    </div>
+                </div>
+                <br />
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+@section Title{
+                    <title>ASP.NET Core PowerPoint Library – Insert, Edit Images Demo| Syncfusion</title> 
+                }
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core PowerPoint demo to insert, crop, and format images in slides. Create PPTX presentations with precise image handling and layout control."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Image"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Image demo helps insert, crop, and format images in PPTX slides with precise layout and image handling."",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/image"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Image – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/powerpoint/image"",
+    ""description"": ""Demo page showcasing how to insert, crop, and format images in PPTX slides using Syncfusion's PowerPoint library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""PowerPoint"",""item"": ""https://document.syncfusion.com/demos/powerpoint/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Image"",""item"": ""https://document.syncfusion.com/demos/powerpoint/image""}
+    ]
+}")
+</script>
+}
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core PowerPoint Library – Insert and Edit Images Example</h1>
+                }

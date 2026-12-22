@@ -1,0 +1,325 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.PageSettings
+
+@using Syncfusion.EJ2
+
+@{ var Title = "JavaScript PDF Library : Page Settings : Syncfusion"; }
+
+<script type="text/javascript">
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (ej.inputs && ej.inputs.TextBox) {
+        new ej.inputs.TextBox(
+          { readonly: true, width: '100px' },
+          '#pageCount'
+        );
+      }
+      const addButton = document.getElementById('addPage');
+      const pageCountEl = document.getElementById('pageCount');
+      if (addButton && pageCountEl) {
+        addButton.addEventListener('click', function () {
+          const inst = pageCountEl.ej2_instances?.[0];
+          if (inst) {
+            let current = parseInt(inst.value || '1', 10);
+            inst.value = String(current + 1);
+          }
+        });
+      }
+    });
+
+
+  function getPageSize(name) {
+    const PAGE_SIZES = {
+      Letter: { width: 612, height: 792 },
+      Legal:  { width: 612, height: 1008 },
+      A3:     { width: 842, height: 1191 },
+      A4:     { width: 595, height: 842 },
+      A5:     { width: 420, height: 595 },
+      B4:     { width: 729, height: 1032 },
+      B5:     { width: 516, height: 729 },
+    };
+    const key = (name || '').trim();
+    return PAGE_SIZES[key] ?? PAGE_SIZES.A4;
+  }
+  function getMargin(name) {
+    const key = (name || '').trim();
+    if (key === 'Small') return 20;
+    if (key === 'Large') return 40;
+    return 0;
+  }
+  function getRotationAngle(deg) {
+    switch ((deg || '').trim()) {
+      case '90':  return ej.pdf.PdfRotationAngle.angle90;
+      case '180': return ej.pdf.PdfRotationAngle.angle180;
+      case '270': return ej.pdf.PdfRotationAngle.angle270;
+      default:    return ej.pdf.PdfRotationAngle.angle0;
+    }
+  }
+     function getControlValue(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+
+      const inst = el.ej2_instances && el.ej2_instances[0];
+
+      if (inst) {
+        if (typeof inst.value !== 'undefined') {
+          return inst.value || fallback;
+        }
+      }
+
+      // fallback for native input
+      return el.value || fallback;
+    }
+
+    function readUI() {
+      const ps = getControlValue('ps', 'A4');
+      const po = getControlValue('po', 'Portrait');
+      const pm = getControlValue('pm', 'No margin');
+      const pr = getControlValue('pr', '0');
+
+      const pageCountVal = getControlValue('pageCount', '1');
+      const pageCount = parseInt(pageCountVal, 10);
+
+      return {
+        ps,
+        po,
+        pm,
+        pr,
+        pageCount: Math.max(1, pageCount || 1)
+      };
+    }
+  function createPdf() {
+    const { ps, po, pm, pr, pageCount, applyTransition } = readUI();
+    // Create document
+    const pdf = new ej.pdf.PdfDocument();
+    // Create page settings container
+    const settings = new ej.pdf.PdfPageSettings();
+    settings.size = getPageSize(ps);
+    settings.orientation = (po === 'Portrait' ? ej.pdf.PdfPageOrientation.portrait : ej.pdf.PdfPageOrientation.landscape);
+    settings.rotation = getRotationAngle(String(pr));
+    settings.margins = new ej.pdf.PdfMargins(getMargin(pm));
+    // Drawing resources
+    const pen = new ej.pdf.PdfPen({ r: 0, g: 0, b: 0 }, 6);
+    const lightGreenBrush = new ej.pdf.PdfBrush({ r: 144, g: 238, b: 144 });
+    const fieldBrush = new ej.pdf.PdfBrush({ r: 0, g: 0, b: 0 });
+    const footerFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 16, ej.pdf.PdfFontStyle.regular);
+    // Build pages
+    for (let i = 0; i < pageCount; i++) {
+       const section = pdf.addSection(settings);
+       // Transition (only if available and requested)
+        if (applyTransition && section.pageSettings && section.pageSettings.transition) {
+          section.pageSettings.transition.pageDuration = 1;
+          section.pageSettings.transition.duration = 1;
+          if (ej.pdf.PdfTransitionStyle && typeof ej.pdf.PdfTransitionStyle.box !== 'undefined') {
+            section.pageSettings.transition.style = ej.pdf.PdfTransitionStyle.box;
+          } else {
+            section.pageSettings.transition.style = 'Box';
+          }
+        }
+      // Create a page in the section
+      const page = section.addPage();
+      // Get graphics context
+      const g = page.graphics;
+      // Get client width/height
+      const size = g.clientSize;
+      // Fill full page background
+      g.drawRectangle({ x: 0, y: 0, width: size.width, height: size.height }, lightGreenBrush);
+      // Draw a horizontal black line
+      g.drawLine(pen, { x: 0, y: 100 }, { x: 300, y: 100 });
+      // Draw footer near bottom-right
+      const footerText = `Page ${i + 1} of ${pageCount}`;
+      g.drawString(
+        footerText,
+        footerFont,
+        { x: size.width - 150, y: size.height - 40, width: 100, height: 100 },
+        fieldBrush
+      );
+    }
+    // Save and download the PDF document
+    pdf.save('PageSettings.pdf');
+    // Destroy the PDF document instance
+    pdf.destroy();
+  }
+</script>
+
+@section ControlsSection {
+    <div class="control-section">
+        @{
+            var pageSize = new string[] { "Letter", "Legal", "A3", "A4", "A5", "B4", "B5" };
+            var pageMargin = new string[] { "No margin", "Small", "Large" };
+            var pageOrientation = new string[] { "Portrait", "Landscape" };
+            var pageRotation = new string[] { "0", "90", "180", "270" };
+        }
+
+        <div class="form-container">
+            <label class="e-label" for="ps">Page Size :</label>
+            <ejs-dropdownlist id="ps" name="pageSize" width="220px" index="3" dataSource="pageSize" placeholder="Select PDF page size" popupHeight="200px">
+                <e-dropdownlist-fields text="Page Size"></e-dropdownlist-fields>
+            </ejs-dropdownlist>
+
+            <label class="e-label" for="po">Page Orientation :</label>
+            <ejs-dropdownlist id="po" name="pageOrientation" width="220px" index="0" dataSource="pageOrientation" placeholder="Select PDF page orientation" popupHeight="200px">
+                <e-dropdownlist-fields text="Page Orientation"></e-dropdownlist-fields>
+            </ejs-dropdownlist>
+
+            <label class="e-label" for="pm">Page Margin :</label>
+            <ejs-dropdownlist id="pm" name="margin" width="220px" index="0" dataSource="pageMargin" placeholder="Select PDF page margin" popupHeight="200px">
+                <e-dropdownlist-fields text="Page Margin"></e-dropdownlist-fields>
+            </ejs-dropdownlist>
+
+            <label class="e-label" for="pr">Page Rotation :</label>
+            <ejs-dropdownlist id="pr" name="rotation" width="220px" index="0" dataSource="pageRotation" placeholder="Select PDF page rotation" popupHeight="200px">
+                <e-dropdownlist-fields text="Page Rotation"></e-dropdownlist-fields>
+            </ejs-dropdownlist>
+
+            <label class="e-label">Pages Count :</label>
+            <div class="pages-inline">
+                <input type="text" id="pageCount" value="1">
+                <button id="addPage" class="e-btn">Add Page</button>
+            </div>
+        </div>
+
+        <br />
+        <div class="tablediv" style="font-size:14px">
+            Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+            that Adobe Reader or its equivalent is required to view the resultant document.
+        </div>
+        <br />
+        <div class="actions">
+            <button id="normalbtn" class="e-btn" onclick="createPdf()">Generate PDF</button>
+        </div>
+    </div>
+}
+<style>
+    :root {
+        --label-width: 180px;
+        --control-width: 220px;
+        --row-gap: 12px;
+        --col-gap: 12px;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        color: inherit;
+    }
+
+    .control-section {
+        max-width: none;
+    }
+
+        .control-section p {
+            margin-bottom: 16px;
+        }
+
+    .form-container {
+        display: grid;
+        grid-template-columns: var(--label-width) auto;
+        column-gap: var(--col-gap);
+        row-gap: var(--row-gap);
+        align-items: start;
+        justify-items: start;
+    }
+
+        .form-container > p:first-child {
+            grid-column: 1 / -1;
+        }
+
+    .form-label {
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    input[type="text"]:not(.e-input),
+    select:not(.e-dropdownlist) {
+        background: transparent;
+        color: inherit;
+        border: 1px solid var(--e-border-color, #ccc);
+    }
+
+
+    .pages-inline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+
+    .pages-inline input[type="text"] {
+        width: 100px;
+        text-align: center;
+        height: 36px;
+        padding: 6px 10px;
+        box-sizing: border-box;
+        background: transparent;
+        color: inherit;
+        border: 1px solid var(--e-border-color, #ccc);
+        border-radius: 6px;
+         outline: none;
+        font-size: 14px;
+     }
+
+     .pages-inline button {
+        height: 36px;
+            padding: 6px 12px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+    .apply-transition {
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .actions {
+        margin-top: 16px;
+    }
+
+    button {
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .apply-transition input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        transform: scale(0.75);
+        cursor: pointer;
+    }
+    .pages-inline .e-input-group {
+        width: 100px;
+    }
+    .pages-inline button {
+        height: 36px;
+        line-height: 36px;
+    }
+
+</style>
+@section ActionDescription{
+  <div id="action-description">
+    <p>
+      This sample demonstrates adding pages with different settings such as rotation, orientation and page size.
+    </p>
+  </div>
+}
+@section Meta{
+    <meta name="description" content="This example demonstrates the Page Settings in JavaScript PDF Library. Explore here for more details."/>
+}
+@section Description{
+  <div id="description">
+    <p>It is also possible to add or insert pages and sections, remove pages, rearrange pages, and more. More
+      information about the pages and sections can be found in this documentation <a
+        href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/pdf-pages" style="text-decoration: none;">section</a>.</p>
+  </div>
+}
+@section Title{
+    <title>JavaScript PDF Library - Page Settings Example - Syncfusion Demos </title> 
+}
+@section Header{
+    <h1 class='sb-sample-text'>Example of Page Settings in JavaScript PDF Library</h1>
+}

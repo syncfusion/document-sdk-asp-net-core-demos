@@ -1,0 +1,80 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.EPUBtoWord
+
+@using Syncfusion.EJ2
+@{var Title = "Essential DocIO (Word) : EPUB to Word : Syncfusion";}
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("epubtoword", "word", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated Word document converted from an EPUB file using the <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO). Please note that Microsoft Word is required to view the resultant Word document.
+                    <div style="margin-top: 10px">
+                        <div>
+                            <input type="button" value="Choose File" class ="e-btn" onclick="openPage()">
+                            <input type="text" id="fileNameBox" value="EPUBToWord.epub" readonly="readonly" class ="e-input" style="width: 300px;border : none" />
+                            <input type="file" name="file" id="fileUpload" accept=".epub" style="display:block;visibility:hidden;width:0;height:0;">
+                            <br />
+                        </div>
+                    </div>
+                    <div style="margin-top: 8px">
+                        <input id="generate" name="Button" class="e-btn" type="submit" value="Convert to Word" style="width:170px; text-transform:capitalize" />
+                        <div class="text-danger">
+                            @Model.Message
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+
+<script>
+    function openPage() {
+        document.getElementById('fileUpload').click();
+        document.getElementById('fileUpload').addEventListener('change', readFile, false);
+    }
+    function readFile(evt) {
+        var upoadedFiles = evt.target.files;
+        filename = upoadedFiles[0].name;
+        document.getElementById('fileNameBox').value = filename;
+    }
+</script>
+
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to convert an EPUB document to a Word document using the <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO).
+    </div>
+}
+@section Description{
+    <div>
+        The <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO) supports converting EPUB files to Word documents and vice versa.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Explore ASP.NET Core Word Library demo to convert EPUB e-books to Word documents while preserving content and formatting."/>
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""EPUB to Word"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Explore ASP.NET Core Word Library demo to convert EPUB e-books to Word documents while preserving content and formatting."",
+        ""url"": ""https://document.syncfusion.com/demos/word/epubtoword"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+}
+@section Title{
+    <title>ASP.NET Core Word Library - Convert EPUB to Word Example | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Convert EPUB to Word Files Example</h1>
+}

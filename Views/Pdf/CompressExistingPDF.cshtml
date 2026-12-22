@@ -1,0 +1,532 @@
+@{
+    bool compressImage = ViewData["compressImage"] is bool ci ? ci : true;
+    int imageQuality = ViewData["imageQuality"] is int iq ? iq : 50;
+    bool jpxDecodeEnabled = ViewData["jpxDecodeEnabled"] is bool jpx ? jpx : true;
+    bool downsampleImages = ViewData["downsampleImages"] is bool ds ? ds : true;
+    string downsampleAlgorithm = ViewData["downsampleAlgorithm"] as string ?? "Bicubic";
+    int targetDpi = ViewData["targetDpi"] is int dpi ? dpi : 150;
+    bool optPageContents = ViewData["optPageContents"] is bool opc ? opc : true;
+    bool optFont = ViewData["optFont"] is bool ofnt ? ofnt : true;
+    bool removeMetaData = ViewData["removeMetaData"] is bool rmd ? rmd : true;
+
+    var algorithmItems = new List<object>
+    {
+        new { text = "Bicubic", value = "Bicubic" },
+        new { text = "Bilinear", value = "Bilinear" },
+        new { text = "Lanczos", value = "Lanczos" },
+        new { text = "Nearest neighbor", value = "NearestNeighbor" }
+    };
+    var imageQualityItems = new List<object>();
+    for (int qualityStep = 10; qualityStep <= 100; qualityStep += 10)
+    {
+        imageQualityItems.Add(new { text = qualityStep.ToString(), value = qualityStep.ToString() });
+    }
+    if (imageQuality % 10 != 0)
+    {
+        imageQuality = Math.Clamp((int)Math.Round(imageQuality / 10.0) * 10, 10, 100);
+    }
+}
+@section ControlsSection{
+
+    <style>
+        .cmp-error {
+            color: #d32f2f;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 8px 0 0 0;
+        }
+        .cmp-intro {
+            font-size: 14px;
+            margin: 0 0 16px 0;
+        }
+        .cmp-file-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .cmp-file-name {
+            font-size: 14px;
+            font-weight: 400;
+        }
+        .cmp-file-input {
+            display: block;
+            visibility: hidden;
+            width: 0;
+            height: 0;
+        }
+        .cmp-heading {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 18px 0 10px 0;
+        }
+        .cmp-panel {
+            background: transparent;
+            border: 1px solid rgba(128, 128, 128, .35);
+            border-radius: 4px;
+            padding: 20px 24px;
+        }
+        .cmp-option-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .cmp-desc {
+            font-size: 13px;
+            font-weight: 400;
+            opacity: .7;
+            margin: 4px 0 0 28px;
+        }
+        .cmp-hint {
+            font-size: 13px;
+            font-weight: 400;
+            opacity: .7;
+            margin: 6px 0 0 0;
+        }
+        .cmp-warning {
+            font-size: 13px;
+            font-weight: 400;
+            opacity: .7;
+            margin: 6px 0 0 0;
+            display: none;
+        }
+        .cmp-warning.cmp-visible {
+            display: block;
+        }
+        .cmp-group {
+            margin-top: 14px;
+        }
+        .cmp-indent {
+            margin-left: 32px;
+            margin-top: 12px;
+            padding-left: 16px;
+        }
+        .cmp-disabled {
+            opacity: .5;
+        }
+        .cmp-row {
+            display: grid;
+            grid-template-columns: 170px minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: center;
+            margin-top: 14px;
+        }
+        .cmp-row-label {
+            font-size: 14px;
+            font-weight: 400;
+        }
+        .cmp-unit {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .cmp-divider {
+            border: 0;
+            margin: 18px 0;
+        }
+        .cmp-flags {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px 20px;
+        }
+        .cmp-submit {
+            margin-top: 18px;
+        }
+        @@media (max-width: 720px) {
+            .cmp-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .cmp-flags {
+                grid-template-columns: 1fr;
+            }
+            .cmp-indent {
+                margin-left: 12px;
+            }
+            .cmp-panel {
+                padding: 16px;
+            }
+        }
+    </style>
+
+    <div class="control-section">
+        @{Html.BeginForm("compressexistingpdf", "pdf", FormMethod.Post, new { enctype = "multipart/form-data", id = "compressPDF", @onsubmit = "return appendHashToAction(this);" });
+            {
+                <p class="cmp-intro">Choose a PDF file, set the compression options, and click Compress PDF to download the smaller file.</p>
+
+                <div class="cmp-file-row">
+                    <input type="button" class="e-btn" value="Choose File" onclick="openPageCompress()">
+                    <span id="fileNameBoxCompress" class="cmp-file-name">No file chosen</span>
+                    <input type="file" name="file" id="fileUploadCompress" accept="application/pdf" class="cmp-file-input" />
+                </div>
+
+                <div id="errorlabel" value="error">
+                    @if (ViewData["lab"] != null)
+                    {
+                        <p class="cmp-error">@ViewData["lab"]</p>
+                    }
+                </div>
+                <div class="alert alert-info" id="compressStatus" style="display:none">
+                    The file compressed successfully.
+                </div>
+
+                <p class="cmp-heading">Compression Options</p>
+                <div class="cmp-panel">
+                    <div class="cmp-option">
+                        <ejs-checkbox id="compressImage" name="compressImage" value="true" checked="@compressImage" label="Compress Image" change="onCompressImageChanged"></ejs-checkbox>
+                        <p class="cmp-desc">Re-encodes images at a lower quality to reduce file size.</p>
+                    </div>
+
+                    <div id="cmpImageGroup" class="cmp-indent">
+                        <div class="cmp-row">
+                            <label class="cmp-row-label" for="imageQuality">Image Quality</label>
+                            <div>
+                                <ejs-dropdownlist id="imageQuality" dataSource="@imageQualityItems" width="120px" popupHeight="220px" value="@imageQuality.ToString()" change="onQualityChanged">
+                                    <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                                </ejs-dropdownlist>
+                                <input type="hidden" id="imageQualityField" name="imageQuality" value="@imageQuality" />
+                                <p id="qualityWarning" class="cmp-warning">Below 30%, images may look blurry or blocky.</p>
+                            </div>
+                            <div></div>
+                        </div>
+
+                        <div class="cmp-group">
+                            <ejs-checkbox id="jpxDecodeEnabled" name="jpxDecodeEnabled" value="true" checked="@jpxDecodeEnabled" label="Use JPXDecode Compression"></ejs-checkbox>
+                            <p class="cmp-desc">Uses JPEG 2000 for smaller images. Very old PDF readers may not open the result.</p>
+                        </div>
+
+                        <div class="cmp-group">
+                            <ejs-checkbox id="downsampleImages" name="downsampleImages" value="true" checked="@downsampleImages" label="Enable Image Downsampling" change="onDownsampleChanged"></ejs-checkbox>
+                            <p class="cmp-desc">Lowers the resolution of large images. This usually saves the most space.</p>
+                        </div>
+
+                        <div id="cmpDownsampleGroup" class="cmp-indent">
+                            <div class="cmp-row">
+                                <label class="cmp-row-label" for="downsampleAlgorithm">Downsampling Algorithm</label>
+                                <div>
+                                    <ejs-dropdownlist id="downsampleAlgorithm" dataSource="@algorithmItems" width="240px" popupHeight="220px" value="@downsampleAlgorithm" change="onAlgorithmChanged">
+                                        <e-dropdownlist-fields text="text" value="value"></e-dropdownlist-fields>
+                                    </ejs-dropdownlist>
+                                    <p id="algorithmHint" class="cmp-hint"></p>
+                                </div>
+                                <div></div>
+                            </div>
+                            <input type="hidden" id="downsampleAlgorithmField" name="downsampleAlgorithm" value="@downsampleAlgorithm" />
+
+                            <div class="cmp-row">
+                                <label class="cmp-row-label" for="targetDpi">Target DPI</label>
+                                <div class="cmp-unit">
+                                    <ejs-numerictextbox id="targetDpi" min="36" max="2400" value="@targetDpi" format="n0" width="140px" showSpinButton="true" change="onDpiBoxChanged" blur="onDpiBoxBlur" htmlAttributes="@(new Dictionary<string, object> { { "aria-label", "Target DPI" } })"></ejs-numerictextbox>
+                                    <input type="hidden" id="targetDpiField" name="targetDpi" value="@targetDpi" />
+                                    <span>DPI (36–2400)</span>
+                                </div>
+                                <div></div>
+                            </div>
+                            <p class="cmp-hint">72 DPI (Screen) · 150 DPI (Email) · 300 DPI (Print)</p>
+                        </div>
+                    </div>
+
+                    <hr class="cmp-divider" />
+
+                    <div class="cmp-flags">
+                        <div>
+                            <ejs-checkbox id="optPageContents" name="optPageContents" value="true" checked="@optPageContents" label="Optimize Page Contents"></ejs-checkbox>
+                            <p class="cmp-desc">Removes unused objects and optimizes page resources.</p>
+                        </div>
+                        <div>
+                            <ejs-checkbox id="optFont" name="optFont" value="true" checked="@optFont" label="Optimize Font"></ejs-checkbox>
+                            <p class="cmp-desc">Embeds only the characters the document uses.</p>
+                        </div>
+                        <div>
+                            <ejs-checkbox id="removeMetaData" name="removeMetaData" value="true" checked="@removeMetaData" label="Remove Metadata Information"></ejs-checkbox>
+                            <p class="cmp-desc">Removes author, title, and other document details.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cmp-submit">
+                    <input id="submit" class="e-btn" type="submit" value="Compress PDF" style="width:150px; text-transform:capitalize" />
+                </div>
+                Html.EndForm();
+            }}
+    </div>
+}
+<script type="text/javascript">
+    var cmpSyncing = false;
+    var cmpDpiMin = 36;
+    var cmpDpiMax = 2400;
+    var cmpAlgorithmHints = {
+        Bicubic: "High quality and slightly slower. Recommended for most documents.",
+        Bilinear: "Smooth and efficient, a little softer than bicubic.",
+        Lanczos: "Sharpest result for photos and fine detail.",
+        NearestNeighbor: "Fastest. Edges can look jagged, so use it only for simple graphics."
+    };
+
+    function cmpInstance(id) {
+        var el = document.getElementById(id);
+        return el && el.ej2_instances ? el.ej2_instances[0] : null;
+    }
+
+    function cmpChecked(id) {
+        var inst = cmpInstance(id);
+        return inst ? !!inst.checked : false;
+    }
+
+    function cmpSetEnabled(id, enabled) {
+        var inst = cmpInstance(id);
+        if (inst) {
+            inst.enabled = enabled;
+        }
+    }
+
+    function cmpSetHidden(id, value) {
+        var hidden = document.getElementById(id);
+        if (hidden && value !== undefined && value !== null) {
+            hidden.value = value;
+        }
+    }
+
+    function cmpSetGroup(groupId, enabled) {
+        var group = document.getElementById(groupId);
+        if (!group) {
+            return;
+        }
+        if (enabled) {
+            group.classList.remove("cmp-disabled");
+        } else {
+            group.classList.add("cmp-disabled");
+        }
+    }
+
+    function updateQualityWarning() {
+        var warning = document.getElementById("qualityWarning");
+        var list = cmpInstance("imageQuality");
+        var hidden = document.getElementById("imageQualityField");
+        var quality = list && list.value ? parseInt(list.value, 10) : (hidden ? parseInt(hidden.value, 10) : 50);
+        if (warning) {
+            if (cmpChecked("compressImage") && quality < 30) {
+                warning.classList.add("cmp-visible");
+            } else {
+                warning.classList.remove("cmp-visible");
+            }
+        }
+    }
+
+    function updateAlgorithmHint() {
+        var hint = document.getElementById("algorithmHint");
+        var list = cmpInstance("downsampleAlgorithm");
+        var hidden = document.getElementById("downsampleAlgorithmField");
+        var value = list && list.value ? list.value : (hidden ? hidden.value : "Bicubic");
+        if (hidden && value) {
+            hidden.value = value;
+        }
+        if (hint) {
+            hint.textContent = cmpAlgorithmHints[value] || cmpAlgorithmHints.Bicubic;
+        }
+    }
+
+    function applyDependencies() {
+        var imagesOn = cmpChecked("compressImage");
+        var downsampleOn = imagesOn && cmpChecked("downsampleImages");
+
+        cmpSetEnabled("imageQuality", imagesOn);
+        cmpSetEnabled("jpxDecodeEnabled", imagesOn);
+        cmpSetEnabled("downsampleImages", imagesOn);
+        cmpSetEnabled("downsampleAlgorithm", downsampleOn);
+        cmpSetEnabled("targetDpi", downsampleOn);
+
+        cmpSetGroup("cmpImageGroup", imagesOn);
+        cmpSetGroup("cmpDownsampleGroup", downsampleOn);
+        updateQualityWarning();
+    }
+
+    function onCompressImageChanged() {
+        applyDependencies();
+    }
+
+    function onDownsampleChanged() {
+        applyDependencies();
+    }
+
+    function onQualityChanged(args) {
+        var hidden = document.getElementById("imageQualityField");
+        var list = cmpInstance("imageQuality");
+        var value = args && args.value ? args.value : (list ? list.value : null);
+        if (hidden && value) {
+            hidden.value = value;
+        }
+        updateQualityWarning();
+    }
+
+    function syncDpiFromBox(value) {
+        if (value === null || value === undefined || isNaN(value)) {
+            value = 150;
+        }
+        value = Math.min(cmpDpiMax, Math.max(cmpDpiMin, Math.round(value)));
+        var box = cmpInstance("targetDpi");
+        cmpSyncing = true;
+        if (box && box.value !== value) {
+            box.value = value;
+        }
+        cmpSyncing = false;
+        cmpSetHidden("targetDpiField", value);
+    }
+
+    function onDpiBoxChanged(args) {
+        if (cmpSyncing || !args) {
+            return;
+        }
+        syncDpiFromBox(args.value);
+    }
+
+    function onDpiBoxBlur() {
+        var box = cmpInstance("targetDpi");
+        if (box) {
+            syncDpiFromBox(box.value);
+        }
+    }
+
+    function onAlgorithmChanged(args) {
+        var hidden = document.getElementById("downsampleAlgorithmField");
+        var list = cmpInstance("downsampleAlgorithm");
+        var value = args && args.value ? args.value : (list ? list.value : null);
+        if (list && value) {
+            list.value = value;
+        }
+        if (hidden && value) {
+            hidden.value = value;
+        }
+        updateAlgorithmHint();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        updateAlgorithmHint();
+        applyDependencies();
+    });
+</script>
+<script type="text/javascript">
+   (function worker() {
+         var ajax = new ej.base.Ajax({
+            url: '@Url.Action("GetStatus", "Pdf")',
+            success: function (data) {
+
+                if (data != "") {
+                    document.getElementById("compressStatus").innerHTML = data;
+                    document.getElementById('compressStatus').removeAttribute("style");
+
+                }
+
+
+            },
+            complete: function () {
+                setTimeout(worker, 300);
+            }
+        });
+    })();
+</script>
+    <script>
+        function openPageCompress() {
+            document.getElementById('fileUploadCompress').click();
+            document.getElementById('fileUploadCompress').addEventListener('change', readFileCompress, false);
+        }
+        function readFileCompress(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                var filename = upoadedFiles[0].name;
+                document.getElementById('fileNameBoxCompress').textContent = filename;
+            }
+        }
+    </script>
+@section ActionDescription{
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates the optimization of an existing PDF document based on image quality, image downsampling, JPEG 2000 encoding, page content, metadata, and font to reduce the file size of the PDF document.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Syncfusion’s PDF Compression demo. Compress existing PDF documents in ASP.NET Core to reduce file size while maintaining document quality." />
+
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "SoftwareApplication",
+      "name": "PDF Compression",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "description": "Syncfusion’s PDF Compression demo for reducing PDF file size while maintaining document quality in ASP.NET Core.",
+      "url": "https://document.syncfusion.com/demos/pdf/compress",
+      "publisher": {
+        "@@type": "Organization",
+        "name": "Syncfusion",
+        "url": "https://www.syncfusion.com"
+      }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "WebPage",
+      "name": "PDF Compression – Demo",
+      "url": "https://document.syncfusion.com/demos/pdf/compress",
+      "description": "Demo page showcasing how to compress PDF documents and reduce file size.",
+      "isPartOf": {
+        "@@type": "WebSite",
+        "name": "Syncfusion Document Solutions",
+        "url": "https://document.syncfusion.com/"
+      }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@@context": "https://schema.org",
+      "@@type": "BreadcrumbList",
+      "itemListElement": [
+        {"@@type": "ListItem","position": 1,"name": "Document Solutions","item": "https://document.syncfusion.com/"},
+        {"@@type": "ListItem","position": 2,"name": "PDF","item": "https://document.syncfusion.com/demos/pdf/"},
+        {"@@type": "ListItem","position": 3,"name": "PDF Compression","item": "https://document.syncfusion.com/demos/pdf/compress"}
+      ]
+    }
+    </script>
+}
+@section Description{
+    <div id="description" style="margin-top: 10px">
+        This feature can be used to reduce response times in web based applications, mails and more.
+        More information about compression can be found in this documentation <a href="https://help.syncfusion.com/file-formats/pdf/working-with-compression#compressing-existing-pdf-document">section.</a>
+    </div>
+}
+@section Title{
+    <title>PDF Compression – Compress PDF Files in ASP.NET Core | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>PDF Compression – Reduce PDF File Size Efficiently</h1>
+}
+<script>
+    function appendHashToAction(form) {
+        var fileInput = document.getElementById("fileUploadCompress");
+        var error = document.getElementById("errorlabel");
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            if (error) {
+                error.innerHTML = "<p class=\"cmp-error\">Choose a valid PDF file.</p>";
+            }
+            return false;
+        }
+        if (error) {
+            error.innerHTML = "";
+        }
+        try {
+            if (window && window.location && window.location.hash) {
+                // Ensure we don't duplicate the hash
+                var hash = window.location.hash;
+                if (form.action.indexOf(hash) === -1) {
+                    form.action = form.action + hash;
+                }
+            }
+        }
+        catch (e) {
+            // swallow any errors to avoid blocking form submit
+        }
+        return true;
+    }
+</script>

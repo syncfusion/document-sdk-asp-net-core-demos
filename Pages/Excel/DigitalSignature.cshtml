@@ -1,0 +1,271 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Excel.DigitalSignature
+
+@section ControlsSection{
+
+    <div class="control-section">
+        @{Html.BeginForm("digitalsignature", "excel", FormMethod.Post, new { enctype = "multipart/form-data", id = "digitalSign", @onsubmit = "return appendHashToAction(this);" });
+            {
+        <div style="font-size:14px">
+            <table>
+                <tr>
+                    <td>
+                        Click the button to create and digitally sign an Excel workbook using the .NET Excel (XlsIO) Library. Please note that a valid certificate is required to digitally sign the generated workbook.
+                    </td>
+                </tr>
+            </table>
+        </div>
+               <div id="errorlabel" value="error">
+                    <p style="color: #FF0000;">
+                        @Html.Label("", (string)Model.lab)
+                </div>
+               <div class="tablediv" style="font-size:14px">
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Signature Settings</span>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px; ">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td valign="middle" style="padding-left: 0px; width: 100%;">
+                                                               <label style="font-weight:bold">
+                                                                   Signature Standard :&nbsp;&nbsp;&nbsp;
+                                                               </label>
+                                                                   <ejs-radiobutton checked="true" value="XML-DSig" label="XML-DSig" name="SignatureStandard" id="RadioButtonList1" />
+                                                                   &nbsp;
+                                                                   <ejs-radiobutton value="XAdES" name="SignatureStandard" label="XAdES" id="RadioButtonList2_1" />
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+                   <br />
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Sign new Excel workbook</span><br>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px; ">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <div style="margin-bottom:8px; font-weight:normal;">
+                                                                   Create a new Excel workbook and digitally sign it using the selected signature settings.
+                                                               </div>
+                                                               <input name="submit" class="e-btn" id="submit" type="submit" value="Create and Sign Excel Workbook" style="width: 250px;" />
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+                   <br />
+                   <div class="rowdiv">
+                       <div class="celldiv">
+                           <table width="100%">
+                               <tbody>
+                                   <tr>
+                                       <td align="left">
+                                           <span id="label8" style="font-weight:bold">Sign existing Excel workbook</span><br>
+                                           <div style="border: solid 1px #788DB3; line-height: 23px; padding: 10px;">
+                                               <table cellspacing="0" cellpadding="0" border="0">
+                                                   <tbody>
+                                                       <tr>
+                                                           <td align="left" width="100%">
+                                                               <div>
+                                                                   <text for="page index">Source</text><br />
+                                                                   <input type="button" class="e-btn" value="Choose File" onclick="openPageExcelDoc()">
+                                                                   <span id="fileNameBoxExcelDoc"> No file chosen </span>
+                                                                   <input type="file" id="fileUploadExcelDoc" name="excelDocument" accept=".xlsx" style="display:block;visibility:hidden;width:0;height:0;" />
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <br />
+                                                               <text>Certificate</text><br />
+                                                                <input type="button" class="e-btn" value="Choose Certificate" onclick="openCertificate()">
+                                                                <span id="fileNameBoxCertificate"> No file chosen </span>
+                                                                <input type="file" id="fileUploadCertificate" name="certificate" accept=".pfx, application/pfx" style="display:block;visibility:hidden;width:0;height:0;" />
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td align="left" width="100%">
+                                                               <br />
+                                                               <div>
+                                                                   <text>Password</text>
+                                                                   <label>
+                                                                       <input type="password" class="e-input" style="width: 103%; margin-left: 105px" id="password" value="" textmode="Password"
+                                                                              name="password">
+                                                                   </label>
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td>
+                                                               <div style="line-height: 23px;">
+                                                                   <span id="label1">Comment</span>
+                                                                   <label>
+                                                                       <input type="text" class="e-input" style="width: 103%; margin-left: 105px" id="Comment" value=""
+                                                                              name="Comment">
+                                                                   </label>
+                                                               </div>
+                                                           </td>
+                                                       </tr>
+                                                       <tr>
+                                                           <td align="left">
+                                                               <input name="submit" class="e-btn" type="submit" id="submitExisting" value="Sign Excel Workbook" style="width: 175px; text-transform:capitalize" />
+                                                           </td>
+                                                       </tr>
+                                                   </tbody>
+                                               </table>
+                                           </div>
+                                       </td>
+                                   </tr>
+                               </tbody>
+                           </table>
+                       </div>
+                   </div>
+               </div>
+               
+                Html.EndForm();
+            }
+        }
+</div>
+    <script>
+        function openPageExcelDoc() {
+            document.getElementById('fileUploadExcelDoc').click();
+            document.getElementById('fileUploadExcelDoc').addEventListener('change', readFileExcelDoc, false);
+        }
+        function readFileExcelDoc(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxExcelDoc').textContent = upoadedFiles[0].name;
+            }
+        }
+        function openCertificate() {
+            document.getElementById('fileUploadCertificate').click();
+            document.getElementById('fileUploadCertificate').addEventListener('change', readFileCertificate, false);
+        }
+        function readFileCertificate(evt) {
+            var upoadedFiles = evt.target.files;
+            if (upoadedFiles && upoadedFiles.length > 0) {
+                document.getElementById('fileNameBoxCertificate').textContent = upoadedFiles[0].name;
+            }
+        }
+    </script>
+}
+@section ActionDescription{
+    <div id="action-description" style="margin-top: 10px">
+        This sample demonstrates how to digitally sign an Excel workbook with a PFX certificate file using .NET Excel (XlsIO) Library.
+    </div>
+}
+@section Description{
+    <div>
+        The .NET Excel Library (XlsIO) allows you to secure Excel workbooks by applying digital signatures programmatically to protect content authenticity and integrity.
+        <ul>
+            <li>
+                Digitally sign Excel workbooks using X509 certificates such as .pfx files with private keys.
+            </li>
+            <li>
+                Sign workbooks with XML-DSig or XAdES digital signatures.
+            </li>
+            <li>
+                Add, remove, and verify digital signatures programmatically within your spreadsheet workflows.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about the Digital Signature can be found in this 
+        <a href="https://help.syncfusion.com/document-processing/excel/excel-library/net/security" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Explore ASP.NET Core Excel Library demo to digitally sign Excel workbooks with PFX certificate files, verify authenticity, and ensure secure processing."/>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Digital Signature"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Digital Signature demo to digitally sign an Excel workbook and verify authenticity using signing functionality."",
+    ""url"": ""https://document.syncfusion.com/demos/excel/digitalsignature"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Digital Signature - Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/excel/digitalsignature"",
+    ""description"": ""Demo page showcasing how to digitally sign Excel workbooks and verify authenticity using signing functionality through Syncfusion's Excel library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"", ""position"": 1, ""name"": ""Document Solutions"", ""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"", ""position"": 2, ""name"": ""Excel"", ""item"": ""https://document.syncfusion.com/demos/excel/""},
+        {""@type"": ""ListItem"", ""position"": 3, ""name"": ""Digital Signature"", ""item"": ""https://document.syncfusion.com/demos/excel/digitalsignature""}
+        ]
+    }
+}")
+</script>
+}
+@section Title{
+    <title>ASP.NET Core Excel Library - Digital Signature Demo | Syncfusion</title>
+}
+@section Header{
+   <h1 class='sb-sample-text'>ASP.NET Core Excel Library - Digital Signature Example</h1>
+}
+<script>
+    function appendHashToAction(form) {
+        try {
+            if (window && window.location && window.location.hash) {
+                var hash = window.location.hash;
+                if (form.action.indexOf(hash) === -1) {
+                    form.action = form.action + hash;
+                }
+            }
+        }
+        catch (e) {
+            // swallow any errors to avoid blocking form submit
+        }
+        return true;
+    }
+</script>

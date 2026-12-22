@@ -1,0 +1,67 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.WordtoEPUB
+
+@using Syncfusion.EJ2
+@{var Title = "Essential DocIO (Word) : Word to EPUB : Syncfusion";}
+@section ControlsSection{
+    <div class="control-section">
+        @{
+            Html.BeginForm("wordtoepub", "word", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated EPUB file converted from a Word document using the <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO). Please note that an EPUB reader is required to view the resultant document.
+                    <div style="margin-top: 10px">
+                        <div>
+                            Select Document :
+                            @Html.TextBox("file", "", new { type = "file", accept = ".doc,.docx,.rtf,.dot,.dotm,.dotx,.docm,.xml" })
+                        </div>
+                    </div>
+                    <div style="margin-top: 8px">
+                        <input id="generate" name="Button" class="e-btn" type="submit" value="Convert to EPUB" style="width:170px; text-transform:capitalize" />
+                        <br />
+                        <div class="text-danger">
+                            @Model.Message
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to convert a Word document to EPUB using the <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO).
+    </div>
+}
+@section Description{
+    <div>
+        The <a href="https://www.syncfusion.com/document-sdk/net-word-library">.NET Word Library</a> (DocIO) supports converting Word documents to EPUB format and vice versa.
+    </div>
+}
+@section Meta{
+    <meta name="description" content="Explore ASP.NET Core Word Library demo to convert Word documents to EPUB e-book format while preserving content and formatting."/>
+    <script type="application/ld+json">
+    @Html.Raw(@"{
+        ""@context"": ""https://schema.org"",
+        ""@type"": ""SoftwareApplication"",
+        ""name"": ""Word to EPUB"",
+        ""applicationCategory"": ""DeveloperApplication"",
+        ""operatingSystem"": ""Any"",
+        ""description"": ""Explore ASP.NET Core Word Library demo to convert Word documents to EPUB e-book format while preserving content and formatting."",
+        ""url"": ""https://document.syncfusion.com/demos/word/wordtoepub"",
+        ""publisher"": {
+            ""@type"": ""Organization"",
+            ""name"": ""Syncfusion"",
+            ""url"": ""https://www.syncfusion.com""
+        }
+    }")
+    </script>
+}
+@section Title{
+    <title>ASP.NET Core Word Library - Convert Word to EPUB Example | Syncfusion</title>
+}
+@section Header{
+    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Convert Word to EPUB Files Example</h1>
+}

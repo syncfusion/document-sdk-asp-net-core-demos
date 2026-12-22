@@ -1,0 +1,111 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.WordToPDFUA
+
+@using Syncfusion.EJ2
+@{var Title = "    Essential DocIO (Word) : Word To PDF/UA : Syncfusion";}
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("wordtopdfua", "word", FormMethod.Post, new { enctype = "multipart/form-data" });
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated PDF/UA document being converted from Word document using .NET Word (DocIO) library and .NET PDF library. Please note that PDF viewer is required to view the resultant PDF.
+                    <div style="margin-top: 10px">
+                        <div>
+                            <input type="button" value="Choose File" class ="e-btn" onclick="openPage()">
+                            <input type="text" id="fileNameBox" value="WordtoPDF.docx" readonly="readonly" class ="e-input" style="width: 300px;border : none;" />
+                            <input type="file" name="file" id="fileUpload" accept=".doc,.docx,.rtf,.dot,.dotm,.dotx,docm,.xml" style="display:block;visibility:hidden;width:0;height:0;">
+                            <br />
+                        </div>
+                        <div style="margin-top: 8px">
+                            <input class="e-btn" type="submit" value="Convert to PDF" name="button" style="width:170px; text-transform:capitalize" />
+                            <br />
+                            <div class="text-danger">
+                                @Model.Message
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+
+}
+<script>
+    function openPage() {
+        document.getElementById('fileUpload').click();
+        document.getElementById('fileUpload').addEventListener('change', readFile, false);
+    }
+    function readFile(evt) {
+        var upoadedFiles = evt.target.files;
+
+        filename = upoadedFiles[0].name;
+        document.getElementById('fileNameBox').value = filename;
+    }
+</script>
+
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to convert a Word document to PDF/UA (Section 508 compliant) using .NET Word (DocIO) library and .NET PDF library.
+    </div>
+}
+@section Description{
+    <div>
+        This feature is used for people who require assistive technologies when the electronic content is ready. The .NET Word (DocIO) library supports converting a Word document to a tagged PDF with Section 508 compliant. For more information about Word to PDF/UA, see this 
+        <a href="https://help.syncfusion.com/file-formats/docio/word-to-pdf#accessible-pdf-document" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core Word Library demo to convert documents into PDFs. Ensure compliance and readability while meeting standards for diverse user needs."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Word to PDF/UA"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Word to PDF/UA demo to convert DOCX to accessible PDF. Ensure compliance and readability for diverse user needs."",
+    ""url"": ""https://document.syncfusion.com/demos/word/wordtopdfua"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Word to PDF/UA – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/wordtopdfua"",
+    ""description"": ""Demo page showcasing how to convert Word documents to accessible PDF/UA format using Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""Word"",""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Word to PDF/UA"",""item"": ""https://document.syncfusion.com/demos/word/wordtopdfua""}
+    ]
+}")
+</script>
+}
+@section Title{
+                    <title>ASP.NET Core Word Library - Convert Word to PDF/UA Demo | Syncfusion</title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Convert Word to PDF/UA Example</h1>
+                }

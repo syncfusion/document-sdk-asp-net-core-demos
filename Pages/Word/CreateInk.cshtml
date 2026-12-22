@@ -1,0 +1,202 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.Word.CreateInk
+
+@using Syncfusion.EJ2
+@{ var Title = "    Essential DocIO (Word) : Create Ink : Syncfusion"; }
+@section ControlsSection{
+    <div class="control-section">
+        @{Html.BeginForm("createink", "word", FormMethod.Post, new { id = "createInkForm" });
+            {
+                <div style="margin-top: 10px;font-size:14px">
+                    Click the button to view the generated Word document or PDF. Please note that Microsoft Word Viewer or Microsoft Word is required to view the resultant Word document and PDF viewer is required to view the resultant PDF.
+                    <div style="margin-top: 10px;">
+                        Draw Your Sign:
+                        <br />
+                        <canvas id="signatureCanvas" width="250" height="100" class="e-control e-signature e-lib" style="border: 1px solid #D3D3D3;"></canvas>
+                        <input type="hidden" id="strokesData" name="strokesData" />
+                        <br />
+                        <input id="clear" class="e-btn" type="button" value="Clear" onclick="clearSignature()" style="width: 100px; text-transform:capitalize" />
+                    </div>
+                    <div style="margin-top: 10px">
+                        <div>
+                            Save As :
+                            <input type="radio" id="rdButtonDocx" name="Group1" value="WordDocx" style="margin-left: 7px"  checked="checked" />
+                            <label for="rdButtonDocx" style="font-size:13px;font-weight:normal;text-align:match-parent" data-toggle="tooltip" title="Saves the resultant document as Word Docx format">DOCX</label>
+                            &nbsp;
+                            <input type="radio" id="rdButtonPdf" name="Group1" value="PDF" style="margin-left: 7px" />
+                            <label for="rdButtonPdf" style="font-size:13px;font-weight:normal;text-align:match-parent" data-toggle="tooltip" title="Saves the resultant document as PDF format">PDF</label>
+                        </div>
+                    </div>
+                    <div style="margin-top: 8px"> 
+						<input id="viewtemplate" name="Button" class="e-btn" type="submit" value="View Template" style="width: 150px; text-transform:capitalize" />
+                        &nbsp;
+                        <input id="generate" name="Button" class="e-btn" type="submit" value="Generate Document" style="text-transform:capitalize" />
+                    </div>
+                </div>
+                Html.EndForm();
+            }
+        }
+    </div>
+}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('signatureCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const strokeColor = '#000000';
+    const strokeWidth = 2;
+    const strokes = [];
+    let currentStroke = null;
+    let isDrawing = false;
+
+    canvas.style.touchAction = 'none';
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = strokeWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    function getPointerXY(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (e.clientX - rect.left) * (canvas.width / rect.width),
+            y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function startDraw(e) {
+        e.preventDefault();
+        isDrawing = true;
+        currentStroke = [];
+        strokes.push(currentStroke);
+        if (e.pointerId && canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        const p = getPointerXY(e);
+        recordPoint(p.x, p.y);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPointerXY(e);
+        recordPoint(p.x, p.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+    }
+
+    function stopDraw(e) {
+        if (e && e.pointerId && canvas.releasePointerCapture) canvas.releasePointerCapture(e.pointerId);
+        isDrawing = false;
+        currentStroke = null;
+    }
+
+    function recordPoint(x, y) {
+        const pt = { x: x, y: y, t: Date.now() };
+        if (currentStroke) currentStroke.push(pt);
+    }
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        strokes.length = 0;
+        currentStroke = null;
+    }
+
+    // pointer events (works for mouse/touch/pen)
+    canvas.addEventListener('pointerdown', startDraw);
+    canvas.addEventListener('pointermove', draw);
+    canvas.addEventListener('pointerup', stopDraw);
+    canvas.addEventListener('pointercancel', stopDraw);
+
+    // serialize strokes on form submit
+    const form = document.getElementById('createInkForm');
+    if (form) {
+        form.addEventListener('submit', function () {
+            const hidden = document.getElementById('strokesData');
+            if (hidden) hidden.value = JSON.stringify(strokes);
+        });
+    }
+
+    // expose clear to global scope (called by Clear button)
+    window.clearSignature = clearSignature;
+});
+</script>
+@section ActionDescription{
+    <div>
+        This sample demonstrates how to create a Word document with Ink using the .NET Word Library (DocIO).
+    </div>
+}
+@section Description{
+    <div>
+        The .NET Word Library (DocIO) supports creating ink from scratch and inserting them into Word documents (DOCX, DOTX, DOCM, and DOTM). 
+        <ul>
+            <li>
+                Create ink with 10 built-in ink effects, equivalent to those available in Microsoft Word such as Galaxy, Lava, Pencil, Highlighter, and more.
+            </li>
+            <li>
+                Insert ink either in line with text or positioned relative to the page within a Word document.
+            </li>
+			<li>
+                Add, modify, remove, and convert ink elements programmatically.
+            </li>
+        </ul>
+    </div>
+    <div style="margin-top: 15px">
+        More information about Ink can be found in this 
+        <a href="https://help.syncfusion.com/document-processing/word/word-library/net/working-with-ink" aria-label="Documentation" >Documentation</a>
+        section.
+    </div>
+}
+@section Meta{
+                    <meta name="description" content="Explore ASP.NET Core Word Library demo to create, edit, and manage ink drawings and annotations. Add handwritten content to Word document with precise control."/>
+                
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""SoftwareApplication"",
+    ""name"": ""Create Ink"",
+    ""applicationCategory"": ""DeveloperApplication"",
+    ""operatingSystem"": ""Any"",
+    ""description"": ""Syncfusion's Create Ink demo to create, edit, and manage ink drawings in DOCX files. Add handwritten content with precise control."",
+    ""url"": ""https://document.syncfusion.com/demos/word/createink"",
+    ""publisher"": {
+        ""@type"": ""Organization"",
+        ""name"": ""Syncfusion"",
+        ""url"": ""https://www.syncfusion.com""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""WebPage"",
+    ""name"": ""Create Ink – Demo"",
+    ""url"": ""https://document.syncfusion.com/demos/word/createink"",
+    ""description"": ""Demo page showcasing how to create Word documents with ink drawings, handwritten signatures, and annotation content using Syncfusion's Word library."",
+    ""isPartOf"": {
+    ""@type"": ""WebSite"",
+    ""name"": ""Syncfusion Document Solutions"",
+    ""url"": ""https://document.syncfusion.com/""
+    }
+}")
+</script>
+
+<script type="application/ld+json">
+@Html.Raw(@"{
+    ""@context"": ""https://schema.org"",
+    ""@type"": ""BreadcrumbList"",
+    ""itemListElement"": [
+        {""@type"": ""ListItem"",""position"": 1,""name"": ""Document Solutions"",""item"": ""https://document.syncfusion.com/""},
+        {""@type"": ""ListItem"",""position"": 2,""name"": ""Word"",""item"": ""https://document.syncfusion.com/demos/word/""},
+        {""@type"": ""ListItem"",""position"": 3,""name"": ""Create Ink"",""item"": ""https://document.syncfusion.com/demos/word/createink""}
+    ]
+}")
+</script>
+}
+@section Title{
+                    <title>ASP.NET Core Word Library - Create, Edit Ink Shapes Demo | Syncfusion</title>
+                }
+@section Header{
+                    <h1 class='sb-sample-text'>ASP.NET Core Word Library - Create and Edit Ink Shapes Example</h1>
+                }

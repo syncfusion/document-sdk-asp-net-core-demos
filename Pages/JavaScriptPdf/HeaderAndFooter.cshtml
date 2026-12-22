@@ -1,0 +1,274 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.HeaderAndFooter
+ 
+@using Syncfusion.EJ2
+ 
+@{
+    ViewData["Title"] = "JavaScript PDF Library : Header and Footer : Syncfusion";
+    var Title = "JavaScript PDF Library : Header and Footer : Syncfusion";
+}
+ 
+<script type="text/javascript">
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeEventHandlers);
+    } else {
+        initializeEventHandlers();
+    }
+ 
+    function initializeEventHandlers() {
+        var successButton = window.document.getElementById('successbtn');
+        if (successButton) successButton.onclick = createHeadersAndFooters;
+    }
+ 
+    // Get the bounds of a PDF page
+    function getClientBounds(page) {
+        var bounds = page._getActualBounds(page._pageSettings);
+        return {x: bounds[0], y: bounds[1], width: bounds[2], height: bounds[3]};
+    }
+
+    // Fetch text content from a URL
+    async function fetchTextContent(filePath) {
+        var response = await fetch(filePath, { cache: 'no-cache' });
+        if (!response.ok) throw new Error('Failed to load text: ' + response.status);
+        return response.text();
+    }
+
+    // Fetch an image from URL and convert to Uint8Array
+    async function fetchImageAsUint8Array(imagePath) {
+        var response = await fetch(imagePath, { cache: 'no-cache' });
+        if (!response.ok) throw new Error('Failed to load image: ' + response.status);
+        return new Uint8Array(await response.arrayBuffer());
+    }
+ 
+    // Parse content into pages and styled text segments
+    function parsePages(content) {
+        return content.split('[PAGE]').map(function (part) { return part.trim(); }).filter(function (part) { return part.length > 0; }).map(function (part) {
+            return part.split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line.length > 0; }).map(function (line) {
+                var match = line.match(/^\[([A-Z_]+)\](.*)$/);
+                return match ? { type: match[1], text: match[2].trim() } : { type: 'BODY', text: line };
+            });
+        });
+    }
+
+    // Main function to create headers and footers
+    async function createHeadersAndFooters() {
+        var successButton = window.document.getElementById('successbtn');
+        if (successButton) successButton.disabled = true;
+ 
+        var pdfDocument = new ej.pdf.PdfDocument();
+ 
+        try {
+            // Fetch resources
+            var imageBytes = await fetchImageAsUint8Array('https://document.syncfusion.com/content/pdf-resources/Organized_work.png');
+            var content = await fetchTextContent('https://document.syncfusion.com/content/pdf-resources/Organized_work.txt');
+            var pageSections = parsePages(content);
+
+            if (pageSections.length !== 4) throw new Error('Expected 4 page sections, got ' + pageSections.length);
+
+            // Set document metadata
+            pdfDocument.setDocumentInformation({
+                title: 'Effective Work Planning',
+                author: 'Documentation Team',
+                subject: 'Strategies for planning, coordination, and continuous improvement',
+                keywords: 'planning, coordination, quality, risk, improvement',
+                creator: 'PDF Header and Footer Sample',
+                producer: 'PDF Document Generator',
+                language: 'en-us'
+            });
+
+            // Initialize page settings and first page
+            var firstPage = pdfDocument.addPage();
+            var pageWidth = getClientBounds(firstPage).width;
+            var headerHeight = 72;
+            var footerHeight = 42;
+
+            // Define color brushes
+            var navyBrush = new ej.pdf.PdfBrush({r: 28, g: 53, b: 86});
+            var blueBrush = new ej.pdf.PdfBrush({r: 35, g: 65, b: 110});
+            var orangeBrush = new ej.pdf.PdfBrush({r: 232, g: 142, b: 45});
+            var pageBrush = new ej.pdf.PdfBrush({r: 239, g: 244, b: 249});
+            var whiteBrush = new ej.pdf.PdfBrush({r: 255, g: 255, b: 255});
+            var blackBrush = new ej.pdf.PdfBrush({r: 25, g: 35, b: 45});
+            var grayBrush = new ej.pdf.PdfBrush({r: 85, g: 95, b: 105});
+            var lightBlueBrush = new ej.pdf.PdfBrush({r: 230, g: 238, b: 247});
+            var highlightBrush = new ej.pdf.PdfBrush({r: 250, g: 244, b: 232});
+            var subtitleBrush = new ej.pdf.PdfBrush({r: 205, g: 218, b: 232});
+            var whitePen = new ej.pdf.PdfPen({r: 255, g: 255, b: 255}, 1);
+            var bluePen = new ej.pdf.PdfPen({r: 35, g: 65, b: 110}, 1);
+            var checkpointPen = new ej.pdf.PdfPen({r: 35, g: 65, b: 110}, 3);
+
+            // Create and configure header template
+            var header = new ej.pdf.PdfPageTemplateElement({width: pageWidth, height: headerHeight});
+            var headerTitleFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 15, ej.pdf.PdfFontStyle.bold);
+            var headerSubtitleFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 8);
+            var headerFormat = new ej.pdf.PdfStringFormat();
+            headerFormat.alignment = ej.pdf.PdfTextAlignment.left;
+            headerFormat.lineAlignment = ej.pdf.PdfVerticalAlignment.middle;
+            header.graphics.drawRectangle({x: 0, y: 0, width: pageWidth, height: headerHeight}, navyBrush);
+            header.graphics.drawRectangle({x: pageWidth - 112, y: 0, width: 112, height: headerHeight}, orangeBrush);
+            header.graphics.drawImage(new ej.pdf.PdfBitmap(imageBytes), {x: pageWidth - 91, y: 7, width: 58, height: 58});
+            header.graphics.drawString('Effective Work Planning', headerTitleFont, {x: 28, y: 13, width: pageWidth - 165, height: 24}, whiteBrush, headerFormat);
+            header.graphics.drawString('Strategies for Planning, Coordination, and Continuous Improvement', headerSubtitleFont, {x: 28, y: 39, width: pageWidth - 165, height: 15}, subtitleBrush, headerFormat);
+            header.graphics.drawLine(whitePen, {x: 28, y: headerHeight - 8}, {x: pageWidth - 135, y: headerHeight - 8});
+            pdfDocument.template.top = {template: header};
+
+            // Add remaining pages
+            var pages = [firstPage];
+            for (var index = 1; index < pageSections.length; index++) pages.push(pdfDocument.addPage());
+
+            // Define fonts for different text styles
+            var footerFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 8);
+            var sectionFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 8, ej.pdf.PdfFontStyle.bold);
+            var bodyFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 10);
+            var boldFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 10, ej.pdf.PdfFontStyle.bold);
+            var italicFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 10, ej.pdf.PdfFontStyle.italic);
+            var underlineFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 10, ej.pdf.PdfFontStyle.underline);
+            var pageTitleFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 17, ej.pdf.PdfFontStyle.bold);
+            var headingFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 12, ej.pdf.PdfFontStyle.bold);
+            var checkpointFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 9, ej.pdf.PdfFontStyle.italic);
+            var pageIndexFont = new ej.pdf.PdfStandardFont(ej.pdf.PdfFontFamily.helvetica, 12, ej.pdf.PdfFontStyle.bold);
+
+            // Define text alignment formats
+            var pageNumberFormat = new ej.pdf.PdfStringFormat(); pageNumberFormat.alignment = ej.pdf.PdfTextAlignment.right; pageNumberFormat.lineAlignment = ej.pdf.PdfVerticalAlignment.middle;
+            var bodyFormat = new ej.pdf.PdfStringFormat(); bodyFormat.alignment = ej.pdf.PdfTextAlignment.justify;
+            var leftFormat = new ej.pdf.PdfStringFormat(ej.pdf.PdfTextAlignment.left);
+
+            // Render content on each page
+            pages.forEach(function (currentPage, pageIndex) {
+                var graphics = currentPage.graphics;
+                var clientWidth = graphics.clientSize.width;
+                var clientHeight = graphics.clientSize.height;
+                var footerY = clientHeight - footerHeight;
+                graphics.drawRectangle({x: 0, y: 0, width: clientWidth, height: clientHeight}, pageBrush);
+                graphics.drawRectangle({x: 20, y: 12, width: clientWidth - 40, height: footerY - 18}, whiteBrush);
+                graphics.drawRectangle({x: 20, y: 12, width: 9, height: footerY - 18}, navyBrush);
+                graphics.drawRectangle({x: clientWidth - 76, y: 12, width: 56, height: 25}, orangeBrush);
+                graphics.drawString('0' + (pageIndex + 1), pageIndexFont, {x: clientWidth - 66, y: 16, width: 36, height: 15}, whiteBrush, leftFormat);
+                graphics.drawRectangle({x: 0, y: footerY, width: clientWidth, height: footerHeight}, navyBrush);
+                graphics.drawRectangle({x: 0, y: footerY, width: 10, height: footerHeight}, orangeBrush);
+                graphics.drawString('Effective Work Planning', footerFont, {x: 25, y: footerY + 12, width: 190, height: 18}, whiteBrush);
+                graphics.drawString('Page ' + (pageIndex + 1) + ' of ' + pages.length, footerFont, {x: clientWidth - 125, y: footerY + 12, width: 100, height: 18}, whiteBrush, pageNumberFormat);
+            });
+ 
+            // Render page sections with styled content
+            pageSections.forEach(function (lines, pageIndex) {
+                var currentPage = pages[pageIndex];
+                var contentX = 47;
+                var contentWidth = pageWidth - 94;
+                var y = 24;
+
+                // Draw section header
+                currentPage.graphics.drawRectangle({x: contentX, y: y, width: 92, height: 18}, orangeBrush);
+                currentPage.graphics.drawString('SECTION ' + (pageIndex + 1), sectionFont, {x: contentX + 8, y: y + 3, width: 76, height: 12}, whiteBrush, leftFormat);
+                y += 31; var separatorY = currentPage.graphics.clientSize.height - footerHeight - 18;
+
+                // Render each line with appropriate styling
+                lines.forEach(function (line) {
+                    var font = bodyFont;
+                    var brush = blackBrush;
+                    var height = 38;
+                    var spacing = 7;
+                    var format = bodyFormat;
+ 
+                    switch (line.type) {
+                    case 'PAGE_TITLE':
+                        font = pageTitleFont; brush = blueBrush; height = 30; spacing = 10; format = leftFormat;
+                        break;
+                    case 'HEADING':
+                        font = headingFont; brush = blueBrush; height = 23; spacing = 5; format = leftFormat;
+                        break;
+                    case 'BOLD':
+                        font = boldFont; height = 30;
+                        break;
+                    case 'ITALIC':
+                        font = italicFont; brush = grayBrush; height = 30;
+                        break;
+                    case 'UNDERLINE':
+                        font = underlineFont; height = 30;
+                        break;
+                    case 'INTRO':
+                        font = italicFont; brush = grayBrush; height = 42; spacing = 11;
+                        break;
+                    case 'CHECKPOINT':
+                        font = checkpointFont; brush = blueBrush; height = 45; spacing = 10;
+                        break;
+                    default:
+                        height = 42;
+                        break;
+                    }
+ 
+                    // Render text with special styling based on line type
+                    if (line.type === 'HEADING') { currentPage.graphics.drawRectangle({x: contentX, y: y + 2, width: 4, height: height - 4}, orangeBrush); currentPage.graphics.drawString(line.text, font, {x: contentX + 12, y: y, width: contentWidth - 12, height: height}, brush, format); }
+                    else if (line.type === 'CHECKPOINT') { currentPage.graphics.drawRectangle({x: contentX, y: y, width: contentWidth, height: height}, lightBlueBrush); currentPage.graphics.drawLine(checkpointPen, {x: contentX, y: y}, {x: contentX, y: y + height}); currentPage.graphics.drawString(line.text, font, {x: contentX + 13, y: y + 6, width: contentWidth - 26, height: height - 12}, brush, format); }
+                    else if (line.type === 'BOLD') { currentPage.graphics.drawRectangle({x: contentX, y: y, width: contentWidth, height: height}, highlightBrush); currentPage.graphics.drawString(line.text, font, {x: contentX + 11, y: y + 4, width: contentWidth - 22, height: height - 8}, brush, format); }
+                    else currentPage.graphics.drawString(line.text, font, {x: contentX, y: y, width: contentWidth, height: height}, brush, format);
+                    y += height + spacing;
+                });
+                currentPage.graphics.drawLine(bluePen, {x: contentX, y: separatorY}, {x: currentPage.graphics.clientSize.width - 47, y: separatorY});
+            });
+ 
+            // Save the generated PDF
+            pdfDocument.save('HeadersAndFooters.pdf');
+        } catch (error) {
+            console.error('Failed to generate PDF:', error);
+        } finally {
+            pdfDocument.destroy();
+            if (successButton) successButton.disabled = false;
+        }
+    }
+</script>
+ 
+@section ControlsSection {
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <input id="successbtn" type="button" class="e-btn" value="Create Headers and Footers"
+                                       style="width: 260px; text-transform:capitalize" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+ 
+@section ActionDescription {
+    <div id="action-description">
+        <p>This sample demonstrates adding headers and footers with images, text, and shapes in all pages of the document.</p>
+    </div>
+}
+ 
+@section Meta {
+    <meta name="description" content="This example demonstrates the Headers and Footers feature in JavaScript PDF Library. Explore here for more details." />
+}
+ 
+@section Description {
+    <div id="description">
+        <p>
+            JavaScript PDF Library also supports composite fields for adding page number, total pages and more.
+            More information about the header and footer can be found in this documentation
+            <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/header-footer"
+               target="_blank" rel="noopener noreferrer">section</a>.
+        </p>
+    </div>
+}
+ 
+@section Title {
+    <title>JavaScript PDF Library - Header and Footer Example - Syncfusion Demos</title>
+}
+ 
+@section Header {
+    <h1 class="sb-sample-text">Header and Footer Example in JavaScript PDF Library</h1>
+}

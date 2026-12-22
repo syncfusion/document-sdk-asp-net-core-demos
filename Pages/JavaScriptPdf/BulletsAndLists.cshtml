@@ -1,0 +1,252 @@
+@page
+@model EJ2CoreSampleBrowser.Pages.JavaScriptPdf.BulletsAndLists
+ 
+@using Syncfusion.EJ2
+ 
+@{
+    var Title = "JavaScript PDF Library : Bullets and Lists : Syncfusion";
+}
+ 
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var successButton = document.getElementById('successbtn');
+        if (successButton) successButton.onclick = createAndSavePdf;
+    });
+ 
+    // Helper function to fetch an image from URL and convert to Uint8Array
+    async function fetchImageAsUint8Array(url) {
+        var response = await fetch(url);
+        if (!response.ok) {
+            throw new Error('Failed to fetch image: ' + response.status);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+    }
+
+    // Main function to create and save the PDF document
+    async function createAndSavePdf() {
+        var button = document.getElementById('successbtn');
+        if (button) button.disabled = true;
+ 
+        var pdf = new ej.pdf.PdfDocument();
+ 
+        try {
+            var page = pdf.addPage();
+            var pageWidth = page.graphics.clientSize.width;
+            var pageHeight = page.graphics.clientSize.height;
+            var contentWidth = pageWidth - 70;
+
+            // Define fonts for different text styles
+            var titleFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 20, ej.pdf.PdfFontStyle.bold);
+            var subtitleFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 10, ej.pdf.PdfFontStyle.regular);
+            var sectionFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 12, ej.pdf.PdfFontStyle.bold);
+            var listFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 10, ej.pdf.PdfFontStyle.regular);
+            var nestedListFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 9, ej.pdf.PdfFontStyle.italic);
+            var badgeFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 8, ej.pdf.PdfFontStyle.bold);
+            var footerFont = pdf.embedFont(ej.pdf.PdfFontFamily.helvetica, 8, ej.pdf.PdfFontStyle.italic);
+
+            // Define color brushes for design elements
+            var whiteBrush = new ej.pdf.PdfBrush({r: 255, g: 255, b: 255});
+            var blackBrush = new ej.pdf.PdfBrush({r: 0, g: 0, b: 0});
+            var darkBlueBrush = new ej.pdf.PdfBrush({r: 24, g: 74, b: 124});
+            var tealBrush = new ej.pdf.PdfBrush({r: 0, g: 121, b: 107});
+            var darkGrayBrush = new ej.pdf.PdfBrush({r: 55, g: 55, b: 55});
+            var pageBackgroundBrush = new ej.pdf.PdfBrush({r: 248, g: 251, b: 250});
+            var headerBackgroundBrush = new ej.pdf.PdfBrush({r: 19, g: 78, b: 94});
+            var lightTealBrush = new ej.pdf.PdfBrush({r: 223, g: 242, b: 239});
+            var paleBlueBrush = new ej.pdf.PdfBrush({r: 230, g: 240, b: 248});
+            var footerBackgroundBrush = new ej.pdf.PdfBrush({r: 231, g: 243, b: 241});
+            var decorativeTealBrush = new ej.pdf.PdfBrush({r: 26, g: 148, b: 132});
+            var decorativeBlueBrush = new ej.pdf.PdfBrush({r: 54, g: 116, b: 166});
+
+            // Define pens (borders) for design elements
+            var borderPen = new ej.pdf.PdfPen({r: 195, g: 219, b: 216}, 0.75);
+            var badgePen = new ej.pdf.PdfPen({r: 0, g: 121, b: 107}, 0.5);
+
+            // Draw page background and header area
+            page.graphics.drawRectangle({x: 0, y: 0, width: pageWidth, height: pageHeight}, pageBackgroundBrush);
+            page.graphics.drawRectangle({x: 0, y: 0, width: pageWidth, height: 100}, headerBackgroundBrush);
+            page.graphics.drawRectangle({x: 0, y: 100, width: 8, height: pageHeight - 100}, decorativeTealBrush);
+ 
+            // Decorative header circles
+            page.graphics.drawEllipse({x: pageWidth - 88, y: -28, width: 112, height: 112}, decorativeTealBrush);
+            page.graphics.drawEllipse({x: pageWidth - 51, y: 48, width: 46, height: 46}, decorativeBlueBrush);
+            page.graphics.drawEllipse({x: pageWidth - 112, y: 63, width: 21, height: 21}, lightTealBrush);
+
+            // Accent line below header
+            page.graphics.drawRectangle({x: 8, y: 100, width: pageWidth - 8, height: 4}, decorativeTealBrush);
+ 
+            // Brochure header content
+            page.graphics.drawString('SMART TRAVEL PLANNER', titleFont, {x: 28, y: 22, width: pageWidth - 155, height: 28}, whiteBrush);
+            page.graphics.drawString('Plan with confidence. Pack with purpose. Travel responsibly.', subtitleFont, {x: 29, y: 58, width: pageWidth - 175, height: 20}, lightTealBrush);
+
+            // Configure list formatting options
+            var listFormat = new ej.pdf.PdfStringFormat();
+            listFormat.lineSpacing = 4;
+ 
+            var sectionGap = 10;
+            var sectionHeadingHeight = 24;
+ 
+            // Helper function to draw section headings
+            function drawSectionHeading(sectionNumber, sectionTitle, y, backgroundBrush) {
+                page.graphics.drawRoundedRectangle({x: 25, y: y, width: pageWidth - 50, height: sectionHeadingHeight}, 5, borderPen, backgroundBrush);
+                page.graphics.drawRoundedRectangle({x: 30, y: y + 4, width: 28, height: 16}, 4, badgePen, tealBrush);
+                page.graphics.drawString(sectionNumber, badgeFont, {x: 37, y: y + 7, width: 17, height: 10}, whiteBrush);
+                page.graphics.drawString(sectionTitle, sectionFont, {x: 67, y: y + 5, width: contentWidth - 45, height: 16}, darkBlueBrush);
+            }
+ 
+            var currentY = 120;
+ 
+            // Section 1: Before You Travel
+            drawSectionHeading('01', 'Before You Travel', currentY, paleBlueBrush);
+ 
+            var preparationItems = new ej.pdf.PdfListItemCollection(['Choose the destination and confirm the travel dates.', 'Prepare a realistic budget for transport, accommodation, food, and activities.', 'Book transportation and accommodation in advance.', 'Verify identification documents, permits, and destination requirements.', 'Create a flexible itinerary and share it with a trusted contact.']);
+            var preparationList = new ej.pdf.PdfOrderedList(preparationItems, {brush: blackBrush, font: listFont, format: listFormat, indent: 15, textIndent: 10, style: ej.pdf.PdfNumberStyle.numeric});
+            var preparationResult = preparationList.draw(page, {x: 42, y: currentY, width: pageWidth - 72, height: pageHeight - currentY});
+ 
+currentY = preparationResult.bounds.y + preparationResult.bounds.height + sectionGap;
+
+            // Section 2: Packing Essentials
+            drawSectionHeading('02', 'Packing Essentials', currentY, lightTealBrush);
+ 
+            currentY += sectionHeadingHeight + 8;
+ 
+            var packingCategories = new ej.pdf.PdfListItemCollection(['Travel documents', 'Clothing and personal items', 'Technology and accessories']);
+            var packingList = new ej.pdf.PdfUnorderedList(packingCategories, {brush: blackBrush, font: listFont, format: listFormat, indent: 15, textIndent: 10, style: ej.pdf.PdfUnorderedListStyle.disk});
+ 
+            // Nested items under Travel documents
+            var documentList = new ej.pdf.PdfUnorderedList(new ej.pdf.PdfListItemCollection(['Passport, identification card, and required permits', 'Transportation and accommodation confirmations', 'Emergency contacts and travel insurance details']), {brush: darkGrayBrush, font: nestedListFont, format: listFormat, indent: 22, textIndent: 10, style: ej.pdf.PdfUnorderedListStyle.circle});
+            packingList.items.at(0).subList = documentList;
+
+            // Nested items under Clothing and personal items
+            var clothingList = new ej.pdf.PdfUnorderedList(new ej.pdf.PdfListItemCollection(['Weather-appropriate and comfortable clothing', 'Reusable water bottle and personal care essentials', 'Compact first-aid supplies and required medication']), {brush: darkGrayBrush, font: nestedListFont, format: listFormat, indent: 22, textIndent: 10, style: ej.pdf.PdfUnorderedListStyle.circle});
+            packingList.items.at(1).subList = clothingList;
+
+            // Nested items under Technology and accessories
+            var technologyList = new ej.pdf.PdfUnorderedList(new ej.pdf.PdfListItemCollection(['Mobile phone, charger, and portable power bank', 'Universal travel adapter and charging cables', 'Offline maps, digital tickets, and document backups']), {brush: darkGrayBrush, font: nestedListFont, format: listFormat, indent: 22, textIndent: 10, style: ej.pdf.PdfUnorderedListStyle.circle});
+            packingList.items.at(2).subList = technologyList;
+            var packingResult = packingList.draw(page, {x: 42, y: currentY, width: pageWidth - 72, height: pageHeight - currentY});
+ 
+currentY = packingResult.bounds.y + packingResult.bounds.height + sectionGap;
+
+            // Section 3: Travel Responsibly
+            drawSectionHeading('03', 'Travel Responsibly', currentY, paleBlueBrush);
+ 
+            currentY += sectionHeadingHeight + 8;
+ 
+            var responsibleTravelItems = [
+                'Support local businesses, guides, markets, ' +
+                'and community-based experiences.',
+                'Carry reusable essentials and avoid ' +
+                'unnecessary single-use items.',
+                'Respect local customs, public spaces, ' +
+                'wildlife, and natural environments.',
+                'Use public transportation, shared mobility, ' +
+                'or walking whenever practical.'
+            ];
+ 
+            try {
+                // Load custom list marker image
+                var imageData = await fetchImageAsUint8Array('https://document.syncfusion.com/content/pdf-resources/Travel-Marker.png');
+                var markerImage = new ej.pdf.PdfBitmap(imageData);
+
+                // Draw items with custom marker
+                var markerSize = 16;
+                var markerX = 46;
+                var textX = 70;
+                var itemHeight = 25;
+
+                for (var index = 0; index < responsibleTravelItems.length; index++) {
+                    var item = responsibleTravelItems[index];
+                    page.graphics.drawImage(markerImage, {x: markerX, y: currentY, width: markerSize, height: markerSize});
+                    page.graphics.drawString(item, listFont, {x: textX, y: currentY, width: pageWidth - textX - 24, height: itemHeight}, blackBrush);
+ 
+                    currentY += itemHeight;
+                }
+            } catch (imageError) {
+                // Fallback to default disk marker if image fails to load
+                console.warn('Could not load custom marker, using default disk marker.', imageError);
+                var fallbackList = new ej.pdf.PdfUnorderedList(
+                    new ej.pdf.PdfListItemCollection(responsibleTravelItems),
+                    {brush: blackBrush, font: listFont, format: listFormat, indent: 18, textIndent: 12, style: ej.pdf.PdfUnorderedListStyle.disk}
+                );
+                var fallbackResult = fallbackList.draw(page, {x: 42, y: currentY, width: pageWidth - 72, height: pageHeight - currentY});
+                currentY = fallbackResult.bounds.y + fallbackResult.bounds.height;
+ 
+            // Draw footer section
+            page.graphics.drawRectangle({x: 8, y: pageHeight - 42, width: pageWidth - 8, height: 42}, footerBackgroundBrush);
+            page.graphics.drawRectangle({x: 8, y: pageHeight - 42, width: pageWidth - 8, height: 1}, decorativeTealBrush);
+            page.graphics.drawString('Good planning creates more time for meaningful experiences.', footerFont, {x: 28, y: pageHeight - 27, width: pageWidth - 90, height: 15}, darkBlueBrush);
+ 
+            pdf.save('SmartTravelPlanner.pdf');
+        } catch (error) {
+            console.error('Error generating PDF:', error);
+        } finally {
+            pdf.destroy();
+            if (button) button.disabled = false;
+        }
+    }
+</script>
+ 
+@section ControlsSection {
+    <div class="control-section">
+        <div class="tablediv" style="font-size:14px">
+            <div class="rowdiv">
+                <div class="celldiv">
+                    <table width="100%">
+                        <tr>
+                            <td>
+                                Click the button to view a PDF document generated by JavaScript PDF Library. Please note
+                                that Adobe Reader or its equivalent is required to view the resultant document.
+                            </td>
+                        </tr>
+                        <tr>
+                            <td align="left">
+                                <br />
+                                <input id="successbtn"
+                                       class="e-btn"
+                                       value="Generate PDF"
+                                       type="button"
+                                       style="width: 150px; text-transform:capitalize" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+ 
+@section ActionDescription {
+    <div id="action-description">
+        <p>
+            This sample demonstrates how to list the content in
+            <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/lists"
+               style="text-decoration: none;">ordered and unordered list</a>.
+            The ordered list can be number or alphabets and the unordered list can be bullets, circles, and disks.
+        </p>
+    </div>
+}
+ 
+@section Meta {
+    <meta name="description"
+          content="This example demonstrates how to create bullets and lists using the JavaScript PDF Library. Explore here for more details." />
+}
+ 
+@section Description {
+    <div id="description">
+        <p>
+            You can also create and format ordered and unordered lists in a PDF document, including custom markers, fonts,
+            and nested structures. More information about bullets and lists can be found in this documentation
+            <a href="https://help.syncfusion.com/document-processing/pdf/pdf-library/javascript/lists"
+               style="text-decoration: none;">section</a>.
+        </p>
+    </div>
+}
+ 
+@section Title {
+    <title>JavaScript PDF Library - Bullets and Lists Example - Syncfusion Demos</title>
+}
+ 
+@section Header {
+    <h1 class="sb-sample-text">Example of Bullets and Lists in JavaScript PDF Library</h1>
+}
